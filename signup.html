@@ -5,26 +5,21 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Join the Squad | Rio Grande Clean Up Squad</title>
-
   <style>
     * { box-sizing: border-box; }
-
     body {
       margin: 0;
       font-family: Arial, sans-serif;
       background: #f1f7f3;
       color: #174c3c;
     }
-
     header {
       background: #104b39;
       color: white;
       padding: 22px;
       text-align: center;
     }
-
     header a { color: white; text-decoration: none; }
-
     .container {
       max-width: 600px;
       margin: 40px auto;
@@ -33,15 +28,12 @@
       border-radius: 14px;
       box-shadow: 0 4px 18px #00000012;
     }
-
     h2 { text-align: center; color: #14543f; }
-
     label {
       display: block;
       margin-top: 17px;
       font-weight: bold;
     }
-
     input {
       width: 100%;
       padding: 12px;
@@ -50,7 +42,6 @@
       border-radius: 7px;
       font-size: 16px;
     }
-
     button {
       width: 100%;
       margin-top: 25px;
@@ -63,21 +54,19 @@
       font-weight: bold;
       cursor: pointer;
     }
-
+    button:disabled { opacity: .6; cursor: wait; }
     .notice {
       background: #e8f4ed;
       padding: 14px;
       border-radius: 8px;
       font-size: 14px;
     }
-
     .back {
       display: block;
       text-align: center;
       margin-top: 20px;
       color: #17664d;
     }
-
     #message {
       margin-top: 18px;
       text-align: center;
@@ -85,7 +74,6 @@
     }
   </style>
 </head>
-
 <body>
   <header>
     <h1>🌿 Rio Grande Clean Up Squad</h1>
@@ -120,17 +108,15 @@
     </form>
 
     <p id="message" role="status" aria-live="polite"></p>
-
     <a class="back" href="index.html">Return to Homepage</a>
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
   <script>
     const SUPABASE_URL = "https://jckwlrkvdorykxmrgryi.supabase.co";
 
-    // Use the same Publishable key from your index.html.
-    const SUPABASE_KEY = "PASTE_YOUR_PUBLISHABLE_KEY_HERE";
+    // Paste the same Supabase Publishable key used in index.html.
+    sb_publishable_KbV70I9QMl95XKhVVOxqIA_tsxi5Y-v
 
     const supabaseClient = window.supabase.createClient(
       SUPABASE_URL,
@@ -141,30 +127,23 @@
     const message = document.getElementById("message");
     const button = document.getElementById("signupButton");
 
-    form.addEventListener("submit", async function(event) {
+    form.addEventListener("submit", async (event) => {
       event.preventDefault();
-
       button.disabled = true;
       message.textContent = "Creating your account...";
 
       try {
-        const firstName =
-          document.getElementById("firstName").value.trim();
-
-        const lastName =
-          document.getElementById("lastName").value.trim();
-
-        const email =
-          document.getElementById("email").value.trim();
-
-        const password =
-          document.getElementById("password").value;
+        const firstName = document.getElementById("firstName").value.trim();
+        const lastName = document.getElementById("lastName").value.trim();
+        const email = document.getElementById("email").value.trim();
+        const password = document.getElementById("password").value;
 
         const { error } = await supabaseClient.auth.signUp({
-          email: email,
-          password: password,
+          email,
+          password,
           options: {
-            emailRedirectTo: window.location.origin + "/login.html",
+            emailRedirectTo: window.location.origin +
+              "/",
             data: {
               first_name: firstName,
               last_name: lastName
@@ -175,12 +154,11 @@
         if (error) throw error;
 
         message.textContent =
-          "Account created! Check your email for a verification link.";
+          "Account created! Check your email for the verification link.";
 
         form.reset();
-
       } catch (error) {
-        message.textContent = error.message;
+        message.textContent = "Signup error: " + error.message;
       } finally {
         button.disabled = false;
       }
