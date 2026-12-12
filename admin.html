@@ -1,271 +1,170 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Admin Dashboard | Rio Grande Clean Up Squad</title>
-
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     * { box-sizing: border-box; }
-
     body {
       margin: 0;
       font-family: Arial, sans-serif;
-      background: #f2f6f3;
-      color: #26382e;
+      background: #eef5ef;
+      color: #203b2c;
     }
-
     header {
-      background: #174d38;
+      background: #26734b;
       color: white;
-      padding: 22px 6%;
+      padding: 24px;
+    }
+    header h1 { margin: 0 0 8px; }
+    main { max-width: 1000px; margin: auto; padding: 25px; }
+    .top {
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
-      gap: 15px;
+      gap: 12px;
     }
-
-    header h1 {
-      margin: 0;
-      font-size: 23px;
-    }
-
-    header p {
-      margin: 6px 0 0;
-      color: #d7e9dc;
-    }
-
-    button {
-      border: 0;
-      border-radius: 7px;
-      padding: 11px 17px;
-      font-weight: bold;
-      cursor: pointer;
-    }
-
-    #logoutButton {
-      background: white;
-      color: #174d38;
-    }
-
-    main {
-      max-width: 1100px;
-      margin: 35px auto;
-      padding: 0 20px;
-    }
-
-    .welcome {
-      margin-bottom: 25px;
-    }
-
-    .welcome h2 {
-      color: #174d38;
-      margin-bottom: 8px;
-    }
-
-    .role {
-      display: inline-block;
-      background: #dceee2;
-      color: #174d38;
-      padding: 7px 12px;
-      border-radius: 20px;
-      font-size: 13px;
-      font-weight: bold;
-      text-transform: uppercase;
-    }
-
-    .grid {
+    .cards {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
       gap: 18px;
+      margin-top: 25px;
     }
-
     .card {
       background: white;
+      padding: 24px;
       border-radius: 12px;
-      padding: 23px;
-      box-shadow: 0 3px 12px rgba(0,0,0,.06);
+      box-shadow: 0 4px 15px #0000000d;
     }
-
-    .card h3 {
-      color: #174d38;
-      margin-top: 0;
+    .card h2 { margin-top: 0; }
+    button {
+      padding: 11px 18px;
+      border: 0;
+      border-radius: 8px;
+      background: #26734b;
+      color: white;
+      cursor: pointer;
+      font-size: 15px;
     }
-
-    .card p {
-      color: #68766d;
-      line-height: 1.5;
-    }
-
-    .number {
-      font-size: 30px;
-      font-weight: bold;
-      color: #286b4e;
-    }
-
-    .notice {
-      background: #fff4d8;
-      color: #765315;
-      border-radius: 9px;
-      padding: 15px;
-      margin-top: 25px;
-      line-height: 1.5;
-    }
-
-    #status {
-      text-align: center;
-      margin-top: 100px;
-      color: #174d38;
-      font-size: 18px;
-    }
-
-    #dashboard {
-      display: none;
-    }
-
-    footer {
-      text-align: center;
-      padding: 25px;
-      color: #68766d;
-    }
+    #status { margin-top: 20px; }
+    a { color: #26734b; }
   </style>
 </head>
-
 <body>
+  <header>
+    <h1>Rio Grande Clean Up Squad</h1>
+    <p>Owner & Admin Dashboard</p>
+  </header>
 
-  <div id="status">Checking your account permissions...</div>
-
-  <div id="dashboard">
-    <header>
+  <main>
+    <div class="top">
       <div>
-        <h1>Rio Grande Clean Up Squad</h1>
-        <p>Administration Dashboard</p>
+        <h2>Welcome to the Dashboard</h2>
+        <p id="account">Checking your account...</p>
+        <p id="role"></p>
+      </div>
+      <button id="logoutButton" hidden>Log Out</button>
+    </div>
+
+    <p id="status">Checking your permissions...</p>
+
+    <section class="cards" id="dashboardCards" hidden>
+      <div class="card">
+        <h2>Members</h2>
+        <p>Member management will be added here.</p>
       </div>
 
-      <button id="logoutButton">Sign Out</button>
-    </header>
-
-    <main>
-      <section class="welcome">
-        <h2>Welcome to the Dashboard!</h2>
-        <p id="accountEmail"></p>
-        <span class="role" id="accountRole"></span>
-      </section>
-
-      <section class="grid">
-        <div class="card">
-          <h3>Member Management</h3>
-          <p>Manage Squad Member accounts and permissions.</p>
-          <p class="number">--</p>
-        </div>
-
-        <div class="card">
-          <h3>Cleanup Events</h3>
-          <p>Manage upcoming community cleanup events.</p>
-          <p class="number">--</p>
-        </div>
-
-        <div class="card">
-          <h3>Announcements</h3>
-          <p>Share updates with the Squad.</p>
-          <p class="number">--</p>
-        </div>
-
-        <div class="card">
-          <h3>Photo Approvals</h3>
-          <p>Review community cleanup photos.</p>
-          <p class="number">--</p>
-        </div>
-
-        <div class="card">
-          <h3>Volunteer Hours</h3>
-          <p>Review submitted volunteer hours.</p>
-          <p class="number">--</p>
-        </div>
-      </section>
-
-      <div class="notice">
-        <strong>Dashboard setup in progress:</strong>
-        These sections are currently display-only. Their management
-        features will be connected after the database permissions
-        and secure admin actions are finished.
+      <div class="card">
+        <h2>Cleanup Events</h2>
+        <p>Event management will be added here.</p>
       </div>
-    </main>
 
-    <footer>
-      Rio Grande Clean Up Squad
-    </footer>
-  </div>
+      <div class="card">
+        <h2>Announcements</h2>
+        <p>Announcements management will be added here.</p>
+      </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+      <div class="card">
+        <h2>Photos</h2>
+        <p>Photo management will be added here.</p>
+      </div>
+
+      <div class="card">
+        <h2>Volunteer Hours</h2>
+        <p>Volunteer hour management will be added here.</p>
+      </div>
+
+      <div class="card" id="ownerCard" hidden>
+        <h2>Owner Controls</h2>
+        <p>Admin management will be added here.</p>
+      </div>
+    </section>
+
+    <p><a href="index.html">Back to website</a></p>
+  </main>
 
   <script>
-    const SUPABASE_URL =
-      "https://jckwlrkvdorykxmrgryi.supabase.co";
-
-    const SUPABASE_KEY =
-      sb_publishable_KbV70I9QMl95XKhVVOxqIA_tsxi5Y-v;
+    const SUPABASE_URL = "https://jckwlrkvdorykxmrgryi.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_KbV70I9QMl95XKhVVOxqIA_tsxi5Y-v";
 
     const supabaseClient = window.supabase.createClient(
       SUPABASE_URL,
       SUPABASE_KEY
     );
 
-    async function checkAdminAccess() {
+    async function checkAccess() {
       const status = document.getElementById("status");
 
-      try {
-        const { data: userData, error: userError } =
-          await supabaseClient.auth.getUser();
+      const { data: userData, error: userError } =
+        await supabaseClient.auth.getUser();
 
-        if (userError || !userData.user) {
-          window.location.replace("admin-login.html");
-          return;
-        }
-
-        const user = userData.user;
-
-        const { data: roleData, error: roleError } =
-          await supabaseClient
-            .from("user_roles")
-            .select("role")
-            .eq("user_id", user.id)
-            .single();
-
-        if (roleError || !roleData ||
-            !["owner", "admin"].includes(roleData.role)) {
-          await supabaseClient.auth.signOut();
-          window.location.replace("admin-login.html");
-          return;
-        }
-
-        document.getElementById("accountEmail").textContent =
-          user.email;
-
-        document.getElementById("accountRole").textContent =
-          roleData.role;
-
-        status.style.display = "none";
-        document.getElementById("dashboard").style.display = "block";
-
-      } catch (error) {
-        status.textContent =
-          "We couldn't verify your account. Please sign in again.";
-
-        console.error(error);
+      if (userError || !userData.user) {
+        window.location.href = "admin-login.html";
+        return;
       }
+
+      const user = userData.user;
+
+      const { data: roleData, error: roleError } =
+        await supabaseClient
+          .from("user_roles")
+          .select("role")
+          .eq("user_id", user.id)
+          .maybeSingle();
+
+      if (roleError || !roleData ||
+          !["owner", "admin"].includes(roleData.role)) {
+        await supabaseClient.auth.signOut();
+        window.location.href = "admin-login.html";
+        return;
+      }
+
+      document.getElementById("account").textContent =
+        "Signed in as: " + user.email;
+
+      document.getElementById("role").textContent =
+        "Your role: " + roleData.role.toUpperCase();
+
+      document.getElementById("dashboardCards").hidden = false;
+      document.getElementById("logoutButton").hidden = false;
+
+      if (roleData.role === "owner") {
+        document.getElementById("ownerCard").hidden = false;
+      }
+
+      status.textContent = "Your account has been verified.";
     }
 
     document.getElementById("logoutButton")
-      .addEventListener("click", async function() {
+      .addEventListener("click", async () => {
         await supabaseClient.auth.signOut();
-        window.location.replace("admin-login.html");
+        window.location.href = "admin-login.html";
       });
 
-    checkAdminAccess();
+    checkAccess();
   </script>
-
 </body>
 </html>
