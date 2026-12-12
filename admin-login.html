@@ -7,9 +7,7 @@
   <title>Admin Login | Rio Grande Clean Up Squad</title>
 
   <style>
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     body {
       margin: 0;
@@ -70,18 +68,14 @@
       cursor: pointer;
     }
 
-    button:hover {
-      background: #286b4e;
-    }
+    button:hover { background: #286b4e; }
+    button:disabled { opacity: .6; cursor: wait; }
 
-    .notice {
-      background: #fff4d8;
-      color: #765315;
-      padding: 12px;
-      border-radius: 7px;
-      font-size: 13px;
+    #message {
+      margin-top: 18px;
+      text-align: center;
       line-height: 1.5;
-      margin-top: 22px;
+      font-size: 14px;
     }
 
     .back {
@@ -95,9 +89,7 @@
 </head>
 
 <body>
-
   <div class="login-box">
-
     <h1>Admin Login</h1>
     <p class="subtitle">Rio Grande Clean Up Squad</p>
 
@@ -118,25 +110,76 @@
         required
       >
 
-      <button type="submit">Sign In</button>
+      <button id="loginButton" type="submit">Sign In</button>
     </form>
 
-    <div class="notice">
-      Demo page only. Secure login and account permissions
-      have not been connected yet. Do not enter a real password.
-    </div>
+    <p id="message" role="status"></p>
 
     <a href="index.html" class="back">Back to Website</a>
-
   </div>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
   <script>
-    document.getElementById("loginForm").addEventListener("submit", function(event) {
+    const SUPABASE_URL =
+      "https://jckwlrkvdorykxmrgryi.supabase.co";
+
+    const SUPABASE_KEY =
+      "YOUR_SUPABASE_PUBLISHABLE_KEY";
+
+    const supabaseClient = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_KEY
+    );
+
+    const form = document.getElementById("loginForm");
+    const message = document.getElementById("message");
+    const button = document.getElementById("loginButton");
+
+    form.addEventListener("submit", async function(event) {
       event.preventDefault();
-      alert("Admin login is not connected yet. Your information was not sent or saved.");
+
+      button.disabled = true;
+      message.textContent = "Signing in...";
+
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+
+      try {
+        const { data, error } =
+          await supabaseClient.auth.signInWithPassword({
+            email,
+            password
+          });
+
+        if (error) throw error;
+
+        const user = data.user;
+
+        const { data: roleData, error: roleError } =
+          await supabaseClient
+            .from("user_roles")
+            .select("role")
+            .eq("user_id", user.id)
+            .single();
+
+        if (roleError) throw roleError;
+
+        if (!["owner", "admin"].includes(roleData.role)) {
+          await supabaseClient.auth.signOut();
+          throw new Error("Your account does not have admin permission.");
+        }
+
+        message.textContent = "Login successful! Opening dashboard...";
+
+        window.location.href = "admin.html";
+
+      } catch (error) {
+        message.textContent = error.message ||
+          "Something went wrong. Please try again.";
+        button.disabled = false;
+      }
     });
   </script>
-
 </body>
 </html>
-

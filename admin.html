@@ -2,228 +2,270 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Admin Portal | Rio Grande Clean Up Squad</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard | Rio Grande Clean Up Squad</title>
 
-<style>
-* {
-  box-sizing: border-box;
-}
+  <style>
+    * { box-sizing: border-box; }
 
-body {
-  margin: 0;
-  font-family: Arial, sans-serif;
-  background: #f1f4f2;
-  color: #24352c;
-}
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f2f6f3;
+      color: #26382e;
+    }
 
-.sidebar {
-  width: 245px;
-  height: 100vh;
-  background: #174d38;
-  color: white;
-  position: fixed;
-  top: 0;
-  left: 0;
-  padding: 25px 18px;
-}
+    header {
+      background: #174d38;
+      color: white;
+      padding: 22px 6%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
 
-.sidebar h2 {
-  font-size: 20px;
-  margin-bottom: 35px;
-}
+    header h1 {
+      margin: 0;
+      font-size: 23px;
+    }
 
-.sidebar a {
-  display: block;
-  color: white;
-  text-decoration: none;
-  padding: 14px;
-  border-radius: 7px;
-  margin-bottom: 8px;
-}
+    header p {
+      margin: 6px 0 0;
+      color: #d7e9dc;
+    }
 
-.sidebar a:hover,
-.sidebar a.active {
-  background: #286b4e;
-}
+    button {
+      border: 0;
+      border-radius: 7px;
+      padding: 11px 17px;
+      font-weight: bold;
+      cursor: pointer;
+    }
 
-.main {
-  margin-left: 245px;
-  padding: 35px;
-}
+    #logoutButton {
+      background: white;
+      color: #174d38;
+    }
 
-.header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 15px;
-}
+    main {
+      max-width: 1100px;
+      margin: 35px auto;
+      padding: 0 20px;
+    }
 
-.header h1 {
-  margin: 0;
-}
+    .welcome {
+      margin-bottom: 25px;
+    }
 
-.welcome {
-  color: #68766d;
-  margin-top: 8px;
-}
+    .welcome h2 {
+      color: #174d38;
+      margin-bottom: 8px;
+    }
 
-.cards {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 18px;
-  margin-top: 35px;
-}
+    .role {
+      display: inline-block;
+      background: #dceee2;
+      color: #174d38;
+      padding: 7px 12px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: bold;
+      text-transform: uppercase;
+    }
 
-.card {
-  background: white;
-  padding: 25px;
-  border-radius: 12px;
-  box-shadow: 0 3px 12px rgba(0,0,0,.05);
-}
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 18px;
+    }
 
-.card h3 {
-  font-size: 15px;
-  color: #68766d;
-  margin-top: 0;
-}
+    .card {
+      background: white;
+      border-radius: 12px;
+      padding: 23px;
+      box-shadow: 0 3px 12px rgba(0,0,0,.06);
+    }
 
-.number {
-  font-size: 30px;
-  font-weight: bold;
-  margin: 10px 0 0;
-}
+    .card h3 {
+      color: #174d38;
+      margin-top: 0;
+    }
 
-.panel {
-  background: white;
-  padding: 25px;
-  border-radius: 12px;
-  margin-top: 25px;
-  box-shadow: 0 3px 12px rgba(0,0,0,.05);
-}
+    .card p {
+      color: #68766d;
+      line-height: 1.5;
+    }
 
-.panel h2 {
-  margin-top: 0;
-}
+    .number {
+      font-size: 30px;
+      font-weight: bold;
+      color: #286b4e;
+    }
 
-.status {
-  color: #777;
-}
+    .notice {
+      background: #fff4d8;
+      color: #765315;
+      border-radius: 9px;
+      padding: 15px;
+      margin-top: 25px;
+      line-height: 1.5;
+    }
 
-footer {
-  margin-top: 40px;
-  color: #777;
-  font-size: 13px;
-}
+    #status {
+      text-align: center;
+      margin-top: 100px;
+      color: #174d38;
+      font-size: 18px;
+    }
 
-@media (max-width: 900px) {
-  .cards {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
+    #dashboard {
+      display: none;
+    }
 
-@media (max-width: 600px) {
-  .sidebar {
-    width: 100%;
-    height: auto;
-    position: relative;
-  }
-
-  .sidebar h2 {
-    margin-bottom: 15px;
-  }
-
-  .main {
-    margin-left: 0;
-    padding: 20px;
-  }
-
-  .cards {
-    grid-template-columns: 1fr;
-  }
-}
-</style>
+    footer {
+      text-align: center;
+      padding: 25px;
+      color: #68766d;
+    }
+  </style>
 </head>
 
 <body>
 
-<aside class="sidebar">
-  <h2>Rio Grande<br>Admin Portal</h2>
+  <div id="status">Checking your account permissions...</div>
 
-  <a href="admin.html" class="active">Dashboard</a>
-  <a href="#members">Members</a>
-  <a href="#events">Cleanup Events</a>
-  <a href="#announcements">Announcements</a>
-  <a href="#photos">Photo Approvals</a>
-  <a href="#hours">Volunteer Hours</a>
-  <a href="index.html">View Website</a>
-</aside>
+  <div id="dashboard">
+    <header>
+      <div>
+        <h1>Rio Grande Clean Up Squad</h1>
+        <p>Administration Dashboard</p>
+      </div>
 
-<main class="main">
+      <button id="logoutButton">Sign Out</button>
+    </header>
 
-  <div class="header">
-    <div>
-      <h1>Admin Dashboard</h1>
-      <p class="welcome">Welcome to your Squad management center.</p>
-    </div>
+    <main>
+      <section class="welcome">
+        <h2>Welcome to the Dashboard!</h2>
+        <p id="accountEmail"></p>
+        <span class="role" id="accountRole"></span>
+      </section>
+
+      <section class="grid">
+        <div class="card">
+          <h3>Member Management</h3>
+          <p>Manage Squad Member accounts and permissions.</p>
+          <p class="number">--</p>
+        </div>
+
+        <div class="card">
+          <h3>Cleanup Events</h3>
+          <p>Manage upcoming community cleanup events.</p>
+          <p class="number">--</p>
+        </div>
+
+        <div class="card">
+          <h3>Announcements</h3>
+          <p>Share updates with the Squad.</p>
+          <p class="number">--</p>
+        </div>
+
+        <div class="card">
+          <h3>Photo Approvals</h3>
+          <p>Review community cleanup photos.</p>
+          <p class="number">--</p>
+        </div>
+
+        <div class="card">
+          <h3>Volunteer Hours</h3>
+          <p>Review submitted volunteer hours.</p>
+          <p class="number">--</p>
+        </div>
+      </section>
+
+      <div class="notice">
+        <strong>Dashboard setup in progress:</strong>
+        These sections are currently display-only. Their management
+        features will be connected after the database permissions
+        and secure admin actions are finished.
+      </div>
+    </main>
+
+    <footer>
+      Rio Grande Clean Up Squad
+    </footer>
   </div>
 
-  <div class="cards">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-    <div class="card">
-      <h3>Total Members</h3>
-      <p class="number">--</p>
-    </div>
+  <script>
+    const SUPABASE_URL =
+      "https://jckwlrkvdorykxmrgryi.supabase.co";
 
-    <div class="card">
-      <h3>Volunteer Hours</h3>
-      <p class="number">--</p>
-    </div>
+    const SUPABASE_KEY =
+      sb_publishable_KbV70I9QMl95XKhVVOxqIA_tsxi5Y-v;
 
-    <div class="card">
-      <h3>Cleanup Events</h3>
-      <p class="number">--</p>
-    </div>
+    const supabaseClient = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_KEY
+    );
 
-    <div class="card">
-      <h3>Total Donations</h3>
-      <p class="number">$--</p>
-    </div>
+    async function checkAdminAccess() {
+      const status = document.getElementById("status");
 
-  </div>
+      try {
+        const { data: userData, error: userError } =
+          await supabaseClient.auth.getUser();
 
-  <div class="panel" id="members">
-    <h2>Member Management</h2>
-    <p class="status">Member management will be connected to the database later.</p>
-  </div>
+        if (userError || !userData.user) {
+          window.location.replace("admin-login.html");
+          return;
+        }
 
-  <div class="panel" id="events">
-    <h2>Cleanup Events</h2>
-    <p class="status">Create and manage cleanup events here.</p>
-  </div>
+        const user = userData.user;
 
-  <div class="panel" id="announcements">
-    <h2>Announcements</h2>
-    <p class="status">Post updates for Squad members here.</p>
-  </div>
+        const { data: roleData, error: roleError } =
+          await supabaseClient
+            .from("user_roles")
+            .select("role")
+            .eq("user_id", user.id)
+            .single();
 
-  <div class="panel" id="photos">
-    <h2>Photo Approvals</h2>
-    <p class="status">Review submitted photos here.</p>
-  </div>
+        if (roleError || !roleData ||
+            !["owner", "admin"].includes(roleData.role)) {
+          await supabaseClient.auth.signOut();
+          window.location.replace("admin-login.html");
+          return;
+        }
 
-  <div class="panel" id="hours">
-    <h2>Volunteer Hours</h2>
-    <p class="status">Review volunteer hour submissions here.</p>
-  </div>
+        document.getElementById("accountEmail").textContent =
+          user.email;
 
-  <footer>
-    Rio Grande Clean Up Squad Admin Portal
-  </footer>
+        document.getElementById("accountRole").textContent =
+          roleData.role;
 
-</main>
+        status.style.display = "none";
+        document.getElementById("dashboard").style.display = "block";
+
+      } catch (error) {
+        status.textContent =
+          "We couldn't verify your account. Please sign in again.";
+
+        console.error(error);
+      }
+    }
+
+    document.getElementById("logoutButton")
+      .addEventListener("click", async function() {
+        await supabaseClient.auth.signOut();
+        window.location.replace("admin-login.html");
+      });
+
+    checkAdminAccess();
+  </script>
 
 </body>
 </html>
