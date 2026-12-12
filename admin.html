@@ -1,0 +1,229 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Portal | Rio Grande Clean Up Squad</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f1f4f2;
+  color: #24352c;
+}
+
+.sidebar {
+  width: 245px;
+  height: 100vh;
+  background: #174d38;
+  color: white;
+  position: fixed;
+  top: 0;
+  left: 0;
+  padding: 25px 18px;
+}
+
+.sidebar h2 {
+  font-size: 20px;
+  margin-bottom: 35px;
+}
+
+.sidebar a {
+  display: block;
+  color: white;
+  text-decoration: none;
+  padding: 14px;
+  border-radius: 7px;
+  margin-bottom: 8px;
+}
+
+.sidebar a:hover,
+.sidebar a.active {
+  background: #286b4e;
+}
+
+.main {
+  margin-left: 245px;
+  padding: 35px;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 15px;
+}
+
+.header h1 {
+  margin: 0;
+}
+
+.welcome {
+  color: #68766d;
+  margin-top: 8px;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+  margin-top: 35px;
+}
+
+.card {
+  background: white;
+  padding: 25px;
+  border-radius: 12px;
+  box-shadow: 0 3px 12px rgba(0,0,0,.05);
+}
+
+.card h3 {
+  font-size: 15px;
+  color: #68766d;
+  margin-top: 0;
+}
+
+.number {
+  font-size: 30px;
+  font-weight: bold;
+  margin: 10px 0 0;
+}
+
+.panel {
+  background: white;
+  padding: 25px;
+  border-radius: 12px;
+  margin-top: 25px;
+  box-shadow: 0 3px 12px rgba(0,0,0,.05);
+}
+
+.panel h2 {
+  margin-top: 0;
+}
+
+.status {
+  color: #777;
+}
+
+footer {
+  margin-top: 40px;
+  color: #777;
+  font-size: 13px;
+}
+
+@media (max-width: 900px) {
+  .cards {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .sidebar {
+    width: 100%;
+    height: auto;
+    position: relative;
+  }
+
+  .sidebar h2 {
+    margin-bottom: 15px;
+  }
+
+  .main {
+    margin-left: 0;
+    padding: 20px;
+  }
+
+  .cards {
+    grid-template-columns: 1fr;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<aside class="sidebar">
+  <h2>Rio Grande<br>Admin Portal</h2>
+
+  <a href="admin.html" class="active">Dashboard</a>
+  <a href="#members">Members</a>
+  <a href="#events">Cleanup Events</a>
+  <a href="#announcements">Announcements</a>
+  <a href="#photos">Photo Approvals</a>
+  <a href="#hours">Volunteer Hours</a>
+  <a href="index.html">View Website</a>
+</aside>
+
+<main class="main">
+
+  <div class="header">
+    <div>
+      <h1>Admin Dashboard</h1>
+      <p class="welcome">Welcome to your Squad management center.</p>
+    </div>
+  </div>
+
+  <div class="cards">
+
+    <div class="card">
+      <h3>Total Members</h3>
+      <p class="number">--</p>
+    </div>
+
+    <div class="card">
+      <h3>Volunteer Hours</h3>
+      <p class="number">--</p>
+    </div>
+
+    <div class="card">
+      <h3>Cleanup Events</h3>
+      <p class="number">--</p>
+    </div>
+
+    <div class="card">
+      <h3>Total Donations</h3>
+      <p class="number">$--</p>
+    </div>
+
+  </div>
+
+  <div class="panel" id="members">
+    <h2>Member Management</h2>
+    <p class="status">Member management will be connected to the database later.</p>
+  </div>
+
+  <div class="panel" id="events">
+    <h2>Cleanup Events</h2>
+    <p class="status">Create and manage cleanup events here.</p>
+  </div>
+
+  <div class="panel" id="announcements">
+    <h2>Announcements</h2>
+    <p class="status">Post updates for Squad members here.</p>
+  </div>
+
+  <div class="panel" id="photos">
+    <h2>Photo Approvals</h2>
+    <p class="status">Review submitted photos here.</p>
+  </div>
+
+  <div class="panel" id="hours">
+    <h2>Volunteer Hours</h2>
+    <p class="status">Review volunteer hour submissions here.</p>
+  </div>
+
+  <footer>
+    Rio Grande Clean Up Squad Admin Portal
+  </footer>
+
+</main>
+
+</body>
+</html>

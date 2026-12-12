@@ -1,0 +1,190 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Join the Squad | Rio Grande Clean Up Squad</title>
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f1f7f3;
+      color: #174c3c;
+    }
+
+    header {
+      background: #104b39;
+      color: white;
+      padding: 22px;
+      text-align: center;
+    }
+
+    header a { color: white; text-decoration: none; }
+
+    .container {
+      max-width: 600px;
+      margin: 40px auto;
+      padding: 30px;
+      background: white;
+      border-radius: 14px;
+      box-shadow: 0 4px 18px #00000012;
+    }
+
+    h2 { text-align: center; color: #14543f; }
+
+    label {
+      display: block;
+      margin-top: 17px;
+      font-weight: bold;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px;
+      margin-top: 7px;
+      border: 1px solid #b8cfc2;
+      border-radius: 7px;
+      font-size: 16px;
+    }
+
+    button {
+      width: 100%;
+      margin-top: 25px;
+      padding: 15px;
+      border: none;
+      border-radius: 8px;
+      background: #f2c94c;
+      color: #174c3c;
+      font-size: 17px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .notice {
+      background: #e8f4ed;
+      padding: 14px;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+
+    .back {
+      display: block;
+      text-align: center;
+      margin-top: 20px;
+      color: #17664d;
+    }
+
+    #message {
+      margin-top: 18px;
+      text-align: center;
+      overflow-wrap: anywhere;
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <h1>🌿 Rio Grande Clean Up Squad</h1>
+    <a href="index.html">Back to Home</a>
+  </header>
+
+  <main class="container">
+    <h2>Join the Squad!</h2>
+    <p>Help make Albuquerque cleaner, one cleanup at a time.</p>
+
+    <p class="notice">
+      Create your account using your name and email.
+      You'll receive an email to verify your address.
+    </p>
+
+    <form id="signupForm">
+      <label for="firstName">First Name</label>
+      <input id="firstName" type="text" maxlength="50" required>
+
+      <label for="lastName">Last Name</label>
+      <input id="lastName" type="text" maxlength="50" required>
+
+      <label for="email">Email Address</label>
+      <input id="email" type="email" required>
+
+      <label for="password">Password</label>
+      <input id="password" type="password" minlength="8" required>
+
+      <button id="signupButton" type="submit">
+        Create Squad Member Account
+      </button>
+    </form>
+
+    <p id="message" role="status" aria-live="polite"></p>
+
+    <a class="back" href="index.html">Return to Homepage</a>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <script>
+    const SUPABASE_URL = "https://jckwlrkvdorykxmrgryi.supabase.co";
+
+    // Use the same Publishable key from your index.html.
+    const SUPABASE_KEY = "PASTE_YOUR_PUBLISHABLE_KEY_HERE";
+
+    const supabaseClient = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_KEY
+    );
+
+    const form = document.getElementById("signupForm");
+    const message = document.getElementById("message");
+    const button = document.getElementById("signupButton");
+
+    form.addEventListener("submit", async function(event) {
+      event.preventDefault();
+
+      button.disabled = true;
+      message.textContent = "Creating your account...";
+
+      try {
+        const firstName =
+          document.getElementById("firstName").value.trim();
+
+        const lastName =
+          document.getElementById("lastName").value.trim();
+
+        const email =
+          document.getElementById("email").value.trim();
+
+        const password =
+          document.getElementById("password").value;
+
+        const { error } = await supabaseClient.auth.signUp({
+          email: email,
+          password: password,
+          options: {
+            emailRedirectTo: window.location.origin + "/login.html",
+            data: {
+              first_name: firstName,
+              last_name: lastName
+            }
+          }
+        });
+
+        if (error) throw error;
+
+        message.textContent =
+          "Account created! Check your email for a verification link.";
+
+        form.reset();
+
+      } catch (error) {
+        message.textContent = error.message;
+      } finally {
+        button.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
