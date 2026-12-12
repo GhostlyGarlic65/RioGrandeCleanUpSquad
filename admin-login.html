@@ -6,17 +6,21 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Admin Login | Rio Grande Clean Up Squad</title>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
   <style>
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+    }
 
     body {
       margin: 0;
       min-height: 100vh;
       font-family: Arial, sans-serif;
-      background: linear-gradient(135deg, #174d38, #286b4e);
+      background: linear-gradient(135deg, #d9f3df, #b8dfef);
       display: flex;
-      justify-content: center;
       align-items: center;
+      justify-content: center;
       padding: 20px;
     }
 
@@ -24,162 +28,201 @@
       background: white;
       width: 100%;
       max-width: 420px;
-      padding: 40px;
-      border-radius: 14px;
-      box-shadow: 0 8px 30px rgba(0,0,0,.2);
+      padding: 35px;
+      border-radius: 18px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+      text-align: center;
     }
 
     h1 {
-      color: #174d38;
-      text-align: center;
-      margin-bottom: 8px;
+      color: #237a45;
+      margin-bottom: 10px;
     }
 
-    .subtitle {
-      color: #68766d;
-      text-align: center;
-      margin-bottom: 30px;
-    }
-
-    label {
-      display: block;
-      margin: 18px 0 8px;
-      font-weight: bold;
+    p {
+      color: #666;
     }
 
     input {
       width: 100%;
-      padding: 13px;
+      padding: 14px;
+      margin: 10px 0;
       border: 1px solid #ccc;
-      border-radius: 7px;
+      border-radius: 8px;
       font-size: 16px;
     }
 
     button {
       width: 100%;
       padding: 14px;
-      margin-top: 25px;
-      background: #174d38;
-      color: white;
+      margin-top: 12px;
       border: none;
-      border-radius: 7px;
+      border-radius: 8px;
+      background: #237a45;
+      color: white;
       font-size: 16px;
-      font-weight: bold;
       cursor: pointer;
     }
 
-    button:hover { background: #286b4e; }
-    button:disabled { opacity: .6; cursor: wait; }
-
-    #message {
-      margin-top: 18px;
-      text-align: center;
-      line-height: 1.5;
-      font-size: 14px;
+    button:hover {
+      background: #195d34;
     }
 
-    .back {
-      display: block;
-      text-align: center;
-      margin-top: 22px;
-      color: #174d38;
-      text-decoration: none;
+    .forgot {
+      background: #e8f4eb;
+      color: #237a45;
+    }
+
+    .forgot:hover {
+      background: #d5eadb;
+    }
+
+    #message {
+      margin-top: 15px;
+      font-size: 14px;
+      overflow-wrap: anywhere;
+    }
+
+    a {
+      display: inline-block;
+      margin-top: 20px;
+      color: #237a45;
     }
   </style>
 </head>
 
 <body>
+
   <div class="login-box">
     <h1>Admin Login</h1>
-    <p class="subtitle">Rio Grande Clean Up Squad</p>
+    <p>Rio Grande Clean Up Squad</p>
 
     <form id="loginForm">
-      <label for="email">Email Address</label>
       <input
         type="email"
         id="email"
-        placeholder="Enter your admin email"
+        placeholder="Email address"
         required
       >
 
-      <label for="password">Password</label>
       <input
         type="password"
         id="password"
-        placeholder="Enter your password"
+        placeholder="Password"
         required
       >
 
-      <button id="loginButton" type="submit">Sign In</button>
+      <button id="loginButton" type="submit">
+        Sign In
+      </button>
+
+      <button
+        class="forgot"
+        type="button"
+        onclick="resetPassword()"
+      >
+        Forgot Password?
+      </button>
     </form>
 
-    <p id="message" role="status"></p>
+    <div id="message"></div>
 
-    <a href="index.html" class="back">Back to Website</a>
+    <a href="index.html">Back to Homepage</a>
   </div>
-
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <script>
     const SUPABASE_URL =
       "https://jckwlrkvdorykxmrgryi.supabase.co";
 
     const SUPABASE_KEY =
-      "YOUR_SUPABASE_PUBLISHABLE_KEY";
+      "PASTE_YOUR_SUPABASE_PUBLISHABLE_KEY_HERE";
 
     const supabaseClient = window.supabase.createClient(
       SUPABASE_URL,
       SUPABASE_KEY
     );
 
-    const form = document.getElementById("loginForm");
     const message = document.getElementById("message");
-    const button = document.getElementById("loginButton");
 
-    form.addEventListener("submit", async function(event) {
-      event.preventDefault();
-
-      button.disabled = true;
-      message.textContent = "Signing in...";
-
+    async function resetPassword() {
       const email = document.getElementById("email").value.trim();
-      const password = document.getElementById("password").value;
 
-      try {
+      if (!email) {
+        message.textContent = "Enter your email address first.";
+        return;
+      }
+
+      message.textContent = "Sending password reset email...";
+
+      const { error } =
+        await supabaseClient.auth.resetPasswordForEmail(
+          email,
+          {
+            redirectTo:
+              "https://ghostlygarlic65.github.io/RioGrandeCleanUpSquad/update-password.html"
+          }
+        );
+
+      if (error) {
+        message.textContent = error.message;
+      } else {
+        message.textContent =
+          "Password reset email sent! Check your inbox.";
+      }
+    }
+
+    document.getElementById("loginForm").addEventListener(
+      "submit",
+      async function(event) {
+        event.preventDefault();
+
+        const email =
+          document.getElementById("email").value.trim();
+
+        const password =
+          document.getElementById("password").value;
+
+        const loginButton =
+          document.getElementById("loginButton");
+
+        loginButton.disabled = true;
+        message.textContent = "Signing in...";
+
         const { data, error } =
           await supabaseClient.auth.signInWithPassword({
             email,
             password
           });
 
-        if (error) throw error;
-
-        const user = data.user;
+        if (error) {
+          message.textContent = error.message;
+          loginButton.disabled = false;
+          return;
+        }
 
         const { data: roleData, error: roleError } =
           await supabaseClient
             .from("user_roles")
             .select("role")
-            .eq("user_id", user.id)
+            .eq("user_id", data.user.id)
             .single();
 
-        if (roleError) throw roleError;
-
-        if (!["owner", "admin"].includes(roleData.role)) {
+        if (
+          roleError ||
+          !roleData ||
+          !["owner", "admin"].includes(roleData.role)
+        ) {
           await supabaseClient.auth.signOut();
-          throw new Error("Your account does not have admin permission.");
+          message.textContent =
+            "You do not have permission to access the admin area.";
+          loginButton.disabled = false;
+          return;
         }
 
-        message.textContent = "Login successful! Opening dashboard...";
-
         window.location.href = "admin.html";
-
-      } catch (error) {
-        message.textContent = error.message ||
-          "Something went wrong. Please try again.";
-        button.disabled = false;
       }
-    });
+    );
   </script>
+
 </body>
 </html>
