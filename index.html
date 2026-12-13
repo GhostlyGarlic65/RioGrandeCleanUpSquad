@@ -4,214 +4,111 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Rio Grande Clean Up Squad</title>
+  <title>Sign In | Rio Grande Clean Up Squad</title>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <style>
     * { box-sizing: border-box; }
 
     body {
       margin: 0;
+      min-height: 100vh;
       font-family: Arial, sans-serif;
-      background: #f4f8f5;
-      color: #24352c;
-    }
-
-    nav {
-      background: #174d38;
-      padding: 20px 8%;
+      background: #f1f7f2;
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 15px;
-    }
-
-    .logo {
-      color: white;
-      font-size: 20px;
-      font-weight: bold;
-    }
-
-    nav .links {
-      display: flex;
-      gap: 22px;
-      flex-wrap: wrap;
-      align-items: center;
-    }
-
-    nav a {
-      color: white;
-      text-decoration: none;
-      font-weight: bold;
-    }
-
-    nav a:hover { text-decoration: underline; }
-
-    #welcomeMessage {
-      color: #d8eadf;
-      font-weight: bold;
-    }
-
-    #signOutButton {
-      border: 0;
-      background: #d8eadf;
-      color: #174d38;
-      padding: 9px 15px;
-      border-radius: 6px;
-      font-weight: bold;
-      cursor: pointer;
-      font-size: 14px;
-    }
-
-    .hero {
-      min-height: 470px;
-      padding: 90px 8%;
-      color: white;
-      background:
-        linear-gradient(90deg, rgba(10,55,40,.88), rgba(10,55,40,.25)),
-        url("rio-grande.webp") center/cover no-repeat;
-      display: flex;
-      flex-direction: column;
       justify-content: center;
+      align-items: center;
+      padding: 20px;
     }
 
-    .hero h1 {
-      font-size: 46px;
-      max-width: 700px;
-      margin-bottom: 15px;
-    }
-
-    .hero p {
-      font-size: 21px;
-      max-width: 600px;
-      line-height: 1.5;
-    }
-
-    .button {
-      display: inline-block;
+    .card {
       background: white;
-      color: #174d38;
-      padding: 14px 25px;
-      border-radius: 7px;
-      text-decoration: none;
-      font-weight: bold;
-      margin-top: 15px;
-      width: fit-content;
-    }
-
-    .button:hover { background: #e3eee7; }
-
-    .signin-button {
-      background: #d8eadf;
-    }
-
-    section {
-      padding: 55px 8%;
-      text-align: center;
-    }
-
-    .events { background: white; }
-
-    .coming-soon {
-      background: #e4eee7;
-      padding: 25px;
-      border-radius: 10px;
-      max-width: 600px;
-      margin: 25px auto 0;
-    }
-
-    .gallery img {
       width: 100%;
-      max-width: 750px;
-      border-radius: 12px;
-      margin-top: 20px;
+      max-width: 420px;
+      padding: 35px;
+      border-radius: 16px;
+      box-shadow: 0 5px 25px rgba(0,0,0,.08);
     }
 
-    .join { background: #e4eee7; }
+    h1 { color: #216b43; text-align: center; }
 
-    footer {
-      background: #174d38;
+    p { color: #555; text-align: center; }
+
+    input {
+      width: 100%;
+      padding: 13px;
+      margin: 10px 0;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 16px;
+    }
+
+    button {
+      width: 100%;
+      padding: 14px;
+      background: #216b43;
       color: white;
-      text-align: center;
-      padding: 25px;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      cursor: pointer;
+      margin-top: 12px;
     }
 
-    @media (max-width: 600px) {
-      .hero h1 { font-size: 34px; }
+    button:disabled { opacity: .6; }
 
-      nav {
-        flex-direction: column;
-        align-items: flex-start;
-      }
+    #message {
+      margin-top: 15px;
+      color: #b42318;
+      text-align: center;
+    }
+
+    a {
+      color: #216b43;
+      display: block;
+      text-align: center;
+      margin-top: 20px;
     }
   </style>
 </head>
 
 <body>
+  <div class="card">
+    <h1>Welcome Back!</h1>
+    <p>Sign in to Rio Grande Clean Up Squad.</p>
 
-  <nav>
-    <div class="logo">Rio Grande Clean Up Squad</div>
+    <form id="signInForm">
+      <input
+        type="email"
+        id="email"
+        placeholder="Email address"
+        required
+      >
 
-    <div class="links">
-      <a href="index.html">Home</a>
-      <a href="mission.html">Our Mission</a>
-      <a href="#events">Events</a>
-      <a href="#gallery">Gallery</a>
+      <input
+        type="password"
+        id="password"
+        placeholder="Password"
+        required
+      >
 
-      <a href="signup.html" id="joinLink">Join the Squad</a>
-      <a href="signin.html" id="signInLink">Sign In</a>
+      <button type="submit" id="signInButton">
+        Sign In
+      </button>
+    </form>
 
-      <span id="welcomeMessage" hidden></span>
-      <button id="signOutButton" hidden>Sign Out</button>
-    </div>
-  </nav>
+    <div id="message"></div>
 
-  <section class="hero">
-    <h1>
-      One kid can't clean up all of Albuquerque,
-      but a squad can try.
-    </h1>
-
-    <p>
-      Join the Rio Grande Clean Up Squad and help make
-      our community a cleaner place.
-    </p>
-
-    <a href="signup.html" class="button" id="heroJoinButton">Join the Squad</a>
-    <a href="signin.html" class="button signin-button" id="heroSignInButton">Member Sign In</a>
-  </section>
-
-  <section class="events" id="events">
-    <h2>Cleanup Events</h2>
-
-    <div class="coming-soon">
-      <h3>Coming Soon!</h3>
-      <p>We are working on bringing cleanup events to Albuquerque.</p>
-    </div>
-  </section>
-
-  <section class="gallery" id="gallery">
-    <h2>Our Community</h2>
-    <p>Beautiful places around the Rio Grande are worth protecting.</p>
-
-    <img src="rio-grande.webp" alt="Rio Grande River and surrounding landscape">
-  </section>
-
-  <section class="join" id="joinSection">
-    <h2>Want to Make a Difference?</h2>
-    <p>Become part of the Rio Grande Clean Up Squad!</p>
-    <a href="signup.html" class="button" id="bottomJoinButton">Join Us</a>
-  </section>
-
-  <footer>
-    <p>Rio Grande Clean Up Squad</p>
-    <p>Helping keep Albuquerque beautiful.</p>
-  </footer>
-
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <a href="signup.html">Don't have an account? Join the Squad</a>
+    <a href="index.html">Back to Home</a>
+  </div>
 
   <script>
-    const SUPABASE_URL = "https://jckwlrkvdorykxmrgryi.supabase.co";
+    const SUPABASE_URL =
+      "https://jckwlrkvdorykxmrgryi.supabase.co";
+
+    // Use the same publishable key as index.html.
     const SUPABASE_KEY = "sb_publishable_KbV70I9QMl95XKhVVOxqIA_tsxi5Y-v";
 
     const supabaseClient = window.supabase.createClient(
@@ -219,76 +116,39 @@
       SUPABASE_KEY
     );
 
-    const joinLink = document.getElementById("joinLink");
-    const signInLink = document.getElementById("signInLink");
-    const welcomeMessage = document.getElementById("welcomeMessage");
-    const signOutButton = document.getElementById("signOutButton");
-    const heroJoinButton = document.getElementById("heroJoinButton");
-    const heroSignInButton = document.getElementById("heroSignInButton");
-    const joinSection = document.getElementById("joinSection");
+    const form = document.getElementById("signInForm");
+    const message = document.getElementById("message");
+    const button = document.getElementById("signInButton");
 
-    async function updateNavigation() {
-      const { data: { user }, error } =
-        await supabaseClient.auth.getUser();
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
 
-      if (error) {
-        console.error("Could not check sign-in status:", error.message);
-      }
+      message.textContent = "";
+      button.disabled = true;
+      button.textContent = "Signing in...";
 
-      if (user) {
-        const firstName =
-          user.user_metadata?.first_name ||
-          user.user_metadata?.display_name ||
-          user.email?.split("@")[0] ||
-          "Member";
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
 
-        welcomeMessage.textContent = "Welcome, " + firstName + "!";
-        welcomeMessage.hidden = false;
-
-        signOutButton.hidden = false;
-        signInLink.hidden = true;
-        joinLink.hidden = true;
-
-        heroJoinButton.hidden = true;
-        heroSignInButton.hidden = true;
-        joinSection.hidden = true;
-
-      } else {
-        welcomeMessage.hidden = true;
-        signOutButton.hidden = true;
-
-        signInLink.hidden = false;
-        joinLink.hidden = false;
-
-        heroJoinButton.hidden = false;
-        heroSignInButton.hidden = false;
-        joinSection.hidden = false;
-      }
-    }
-
-    signOutButton.addEventListener("click", async () => {
-      signOutButton.disabled = true;
-
-      const { error } = await supabaseClient.auth.signOut();
+      const { data, error } =
+        await supabaseClient.auth.signInWithPassword({
+          email,
+          password
+        });
 
       if (error) {
-        alert("Could not sign out: " + error.message);
-        signOutButton.disabled = false;
+        message.textContent = error.message;
+        button.disabled = false;
+        button.textContent = "Sign In";
         return;
       }
 
-      await updateNavigation();
-      signOutButton.disabled = false;
+      if (data.session) {
+        window.location.replace(
+          "https://riograndecleanupsquad.org/"
+        );
+      }
     });
-
-    supabaseClient.auth.onAuthStateChange(() => {
-      updateNavigation();
-    });
-
-    updateNavigation();
-
-    console.log("Supabase connection is ready!");
   </script>
-
 </body>
 </html>
