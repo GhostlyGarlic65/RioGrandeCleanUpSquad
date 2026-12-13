@@ -74,15 +74,18 @@ nav a:hover { text-decoration: underline; }
   min-height: 460px;
   padding: 90px 8%;
   color: white;
+  position: relative;
   background:
-    linear-gradient(rgba(10, 45, 32, 0.50), rgba(10, 45, 32, 0.60)),
-    url("https://images.unsplash.com/photo-1746673855384-610f90fb8d0e?auto=format&fit=crop&fm=jpg&q=80&w=2000")
+    linear-gradient(
+      rgba(10, 35, 25, 0.48),
+      rgba(10, 35, 25, 0.62)
+    ),
+    url("https://www.cabq.gov/city-photos/CityImage_0000_Rio%20Grande%20Photo%20Credit_%20Bill%20Tondreau%20.jpg/@@images/image-1200-518a12fce4898d0ec9c93af587f3c97a.jpeg")
     center / cover no-repeat;
   display: flex;
   flex-direction: column;
   justify-content: center;
 }
-
 
 .hero h1 {
   font-size: clamp(36px, 6vw, 58px);
@@ -94,6 +97,15 @@ nav a:hover { text-decoration: underline; }
   font-size: 21px;
   max-width: 650px;
   line-height: 1.5;
+}
+
+.photo-credit {
+  position: absolute;
+  right: 15px;
+  bottom: 10px;
+  color: white;
+  font-size: 11px;
+  text-shadow: 0 1px 3px black;
 }
 
 .btn {
@@ -217,6 +229,7 @@ Come together with your community to help keep
 the Rio Grande and Albuquerque clean.
 </p>
 <a class="btn" href="signup.html" id="heroJoinButton">Join the Squad</a>
+<small class="photo-credit">Photo: Bill Tondreau / City of Albuquerque</small>
 </div>
 
 <main>
@@ -278,8 +291,11 @@ const adminLink = document.getElementById("adminLink");
 
 function safe(value) {
   return String(value ?? "").replace(/[&<>"']/g, c => ({
-    "&":"&amp;", "<":"&lt;", ">":"&gt;",
-    '"':"&quot;", "'":"&#39;"
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
   })[c]);
 }
 
@@ -329,10 +345,12 @@ async function updateNavigation(user) {
 
 document.getElementById("signOutButton").addEventListener("click", async () => {
   const { error } = await db.auth.signOut();
+
   if (error) {
     alert(error.message);
     return;
   }
+
   window.location.reload();
 });
 
@@ -352,7 +370,8 @@ async function loadEvents() {
   }
 
   if (!data.length) {
-    box.innerHTML = '<p class="status">No upcoming events yet. Check back soon!</p>';
+    box.innerHTML =
+      '<p class="status">No upcoming events yet. Check back soon!</p>';
     return;
   }
 
@@ -382,7 +401,8 @@ async function loadAnnouncements() {
   }
 
   if (!data.length) {
-    box.innerHTML = '<p class="status">No announcements yet.</p>';
+    box.innerHTML =
+      '<p class="status">No announcements yet.</p>';
     return;
   }
 
@@ -410,7 +430,8 @@ async function loadPhotos() {
   }
 
   if (!data.length) {
-    box.innerHTML = '<div class="photo-placeholder">Community photos will appear here!</div>';
+    box.innerHTML =
+      '<div class="photo-placeholder">Community photos will appear here!</div>';
     return;
   }
 
@@ -446,3 +467,4 @@ startPage();
 
 </body>
 </html>
+
