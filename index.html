@@ -71,14 +71,18 @@ nav a:hover { text-decoration: underline; }
 }
 
 .hero {
-  min-height: 390px;
+  min-height: 460px;
   padding: 90px 8%;
   color: white;
-  background: linear-gradient(90deg, #104b38, #267b62);
+  background:
+    linear-gradient(rgba(10, 45, 32, 0.50), rgba(10, 45, 32, 0.60)),
+    url("https://images.unsplash.com/photo-1746673855384-610f90fb8d0e?auto=format&fit=crop&fm=jpg&q=80&w=2000")
+    center / cover no-repeat;
   display: flex;
   flex-direction: column;
   justify-content: center;
 }
+
 
 .hero h1 {
   font-size: clamp(36px, 6vw, 58px);
