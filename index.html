@@ -286,7 +286,7 @@ Rio Grande Clean Up Squad does group and individual clean ups in the Albuquerque
 <script>
 const SUPABASE_URL = "https://jckwlrkvdorykxmrgryi.supabase.co";
 
-// This is the existing publishable key from your published website.
+// Existing public publishable key
 const SUPABASE_KEY = "sb_publishable_KbV70I9QMl95XKhVVOxqIA_tsxi5Y-v";
 
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
@@ -325,11 +325,15 @@ async function updateNavigation(user) {
   document.getElementById("heroJoinButton").style.display = "none";
   document.getElementById("registerButton").style.display = "none";
 
-  const { data: profile } = await db
+  const { data: profile, error: profileError } = await db
     .from("profiles")
     .select("display_name, avatar_url")
     .eq("id", user.id)
     .maybeSingle();
+
+  if (profileError) {
+    console.error("Profile loading error:", profileError);
+  }
 
   welcomeMessage.textContent =
     "Welcome, " + (
@@ -342,11 +346,15 @@ async function updateNavigation(user) {
   memberAvatar.src = profile?.avatar_url ||
     "https://placehold.co/80x80/e4eee6/245c45?text=Profile";
 
-  const { data: role } = await db
+  const { data: role, error: roleError } = await db
     .from("user_roles")
     .select("role")
     .eq("user_id", user.id)
     .maybeSingle();
+
+  if (roleError) {
+    console.error("Role loading error:", roleError);
+  }
 
   adminLink.style.display =
     role && ["admin", "owner"].includes(role.role)
@@ -365,22 +373,23 @@ document.getElementById("signOutButton").addEventListener("click", async () => {
   window.location.reload();
 });
 
+// FIXED: Uses title instead of name
 async function loadEvents() {
   const box = document.getElementById("eventsList");
 
   const { data, error } = await db
     .from("cleanup_events")
-    .select("id, name, event_date, location, description")
+    .select("id, title, event_date, location, description")
     .gte("event_date", new Date().toISOString())
     .order("event_date", { ascending: true });
 
   if (error) {
     box.textContent = "Events could not be loaded.";
-    console.error(error);
+    console.error("Events loading error:", error);
     return;
   }
 
-  if (!data.length) {
+  if (!data || data.length === 0) {
     box.innerHTML =
       '<p class="status">No upcoming events yet. Check back soon!</p>';
     return;
@@ -388,10 +397,12 @@ async function loadEvents() {
 
   box.innerHTML = data.map(e => `
     <article class="card">
-      <h3>${safe(e.name)}</h3>
+      <h3>${safe(e.title)}</h3>
       <p>${safe(e.description || "")}</p>
-      <p><strong>Location:</strong> ${safe(e.location)}</p>
-      <small>${e.event_date ? new Date(e.event_date).toLocaleString() : ""}</small>
+      <p><strong>Location:</strong> ${safe(e.location || "")}</p>
+      <small>
+        ${e.event_date ? new Date(e.event_date).toLocaleString() : ""}
+      </small>
     </article>
   `).join("");
 }
@@ -407,11 +418,11 @@ async function loadAnnouncements() {
 
   if (error) {
     box.textContent = "Announcements could not be loaded.";
-    console.error(error);
+    console.error("Announcements loading error:", error);
     return;
   }
 
-  if (!data.length) {
+  if (!data || data.length === 0) {
     box.innerHTML =
       '<p class="status">No announcements yet.</p>';
     return;
@@ -421,7 +432,9 @@ async function loadAnnouncements() {
     <article class="card">
       <h3>${safe(a.title)}</h3>
       <p>${safe(a.content)}</p>
-      <small>${a.created_at ? new Date(a.created_at).toLocaleDateString() : ""}</small>
+      <small>
+        ${a.created_at ? new Date(a.created_at).toLocaleDateString() : ""}
+      </small>
     </article>
   `).join("");
 }
@@ -436,11 +449,11 @@ async function loadPhotos() {
 
   if (error) {
     box.textContent = "Community photos could not be loaded.";
-    console.error(error);
+    console.error("Photos loading error:", error);
     return;
   }
 
-  if (!data.length) {
+  if (!data || data.length === 0) {
     box.innerHTML =
       '<div class="photo-placeholder">Community photos will appear here!</div>';
     return;
@@ -448,7 +461,9 @@ async function loadPhotos() {
 
   box.innerHTML = data.map(p => `
     <article class="card">
-      <img src="${safe(p.image_url)}" alt="${safe(p.title || "Community photo")}">
+      <img src="${safe(p.image_url)}"
+           alt="${safe(p.title || "Community photo")}"
+           loading="lazy">
       <h3>${safe(p.title || "Community Photo")}</h3>
       <p>${safe(p.description || "")}</p>
     </article>
@@ -458,7 +473,9 @@ async function loadPhotos() {
 async function startPage() {
   const { data, error } = await db.auth.getSession();
 
-  if (error) console.error(error);
+  if (error) {
+    console.error("Session error:", error);
+  }
 
   await updateNavigation(data?.session?.user || null);
 
