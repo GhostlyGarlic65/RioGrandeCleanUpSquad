@@ -36,6 +36,7 @@
       display: flex;
       gap: 22px;
       flex-wrap: wrap;
+      align-items: center;
     }
 
     nav a {
@@ -45,6 +46,22 @@
     }
 
     nav a:hover { text-decoration: underline; }
+
+    #welcomeMessage {
+      color: #d8eadf;
+      font-weight: bold;
+    }
+
+    #signOutButton {
+      border: 0;
+      background: #d8eadf;
+      color: #174d38;
+      padding: 9px 15px;
+      border-radius: 6px;
+      font-weight: bold;
+      cursor: pointer;
+      font-size: 14px;
+    }
 
     .hero {
       min-height: 470px;
@@ -140,8 +157,12 @@
       <a href="mission.html">Our Mission</a>
       <a href="#events">Events</a>
       <a href="#gallery">Gallery</a>
-      <a href="signup.html">Join the Squad</a>
-      <a href="signin.html">Sign In</a>
+
+      <a href="signup.html" id="joinLink">Join the Squad</a>
+      <a href="signin.html" id="signInLink">Sign In</a>
+
+      <span id="welcomeMessage" hidden></span>
+      <button id="signOutButton" hidden>Sign Out</button>
     </div>
   </nav>
 
@@ -156,8 +177,8 @@
       our community a cleaner place.
     </p>
 
-    <a href="signup.html" class="button">Join the Squad</a>
-    <a href="signin.html" class="button signin-button">Member Sign In</a>
+    <a href="signup.html" class="button" id="heroJoinButton">Join the Squad</a>
+    <a href="signin.html" class="button signin-button" id="heroSignInButton">Member Sign In</a>
   </section>
 
   <section class="events" id="events">
@@ -176,10 +197,10 @@
     <img src="rio-grande.webp" alt="Rio Grande River and surrounding landscape">
   </section>
 
-  <section class="join">
+  <section class="join" id="joinSection">
     <h2>Want to Make a Difference?</h2>
     <p>Become part of the Rio Grande Clean Up Squad!</p>
-    <a href="signup.html" class="button">Join Us</a>
+    <a href="signup.html" class="button" id="bottomJoinButton">Join Us</a>
   </section>
 
   <footer>
@@ -197,6 +218,74 @@
       SUPABASE_URL,
       SUPABASE_KEY
     );
+
+    const joinLink = document.getElementById("joinLink");
+    const signInLink = document.getElementById("signInLink");
+    const welcomeMessage = document.getElementById("welcomeMessage");
+    const signOutButton = document.getElementById("signOutButton");
+    const heroJoinButton = document.getElementById("heroJoinButton");
+    const heroSignInButton = document.getElementById("heroSignInButton");
+    const joinSection = document.getElementById("joinSection");
+
+    async function updateNavigation() {
+      const { data: { user }, error } =
+        await supabaseClient.auth.getUser();
+
+      if (error) {
+        console.error("Could not check sign-in status:", error.message);
+      }
+
+      if (user) {
+        const firstName =
+          user.user_metadata?.first_name ||
+          user.user_metadata?.display_name ||
+          user.email?.split("@")[0] ||
+          "Member";
+
+        welcomeMessage.textContent = "Welcome, " + firstName + "!";
+        welcomeMessage.hidden = false;
+
+        signOutButton.hidden = false;
+        signInLink.hidden = true;
+        joinLink.hidden = true;
+
+        heroJoinButton.hidden = true;
+        heroSignInButton.hidden = true;
+        joinSection.hidden = true;
+
+      } else {
+        welcomeMessage.hidden = true;
+        signOutButton.hidden = true;
+
+        signInLink.hidden = false;
+        joinLink.hidden = false;
+
+        heroJoinButton.hidden = false;
+        heroSignInButton.hidden = false;
+        joinSection.hidden = false;
+      }
+    }
+
+    signOutButton.addEventListener("click", async () => {
+      signOutButton.disabled = true;
+
+      const { error } = await supabaseClient.auth.signOut();
+
+      if (error) {
+        alert("Could not sign out: " + error.message);
+        signOutButton.disabled = false;
+        return;
+      }
+
+      await updateNavigation();
+      signOutButton.disabled = false;
+    });
+
+    supabaseClient.auth.onAuthStateChange(() => {
+      updateNavigation();
+    });
+
+    updateNavigation();
 
     console.log("Supabase connection is ready!");
   </script>
