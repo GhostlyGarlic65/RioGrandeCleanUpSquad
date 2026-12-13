@@ -197,12 +197,12 @@ footer {
 <h2>🌿 Rio Grande Clean Up Squad</h2>
 
 <nav>
-<a href="index.html">Home</a>
-<a href="mission.html">Our Mission</a>
-<a href="index.html#events">Events</a>
-<a href="index.html#announcements">News</a>
-<a href="index.html#gallery">Gallery</a>
-<a href="index.html#join">Join Us</a>
+<a href="#home">Home</a>
+<a href="#mission">Our Mission</a>
+<a href="#events">Events</a>
+<a href="#announcements">News</a>
+<a href="#gallery">Gallery</a>
+<a href="#join">Join Us</a>
 
 <span id="signedOutLinks">
 <a href="signin.html">Sign In</a>
@@ -233,6 +233,15 @@ the Rio Grande and Albuquerque clean.
 </div>
 
 <main>
+
+<section id="mission">
+<h2>Our Mission</h2>
+<p>
+We bring people together to protect our environment,
+clean up our community, and make a positive difference
+along the Rio Grande.
+</p>
+</section>
 
 <section id="events">
 <h2>Upcoming Cleanup Events</h2>
@@ -280,8 +289,6 @@ const welcomeMessage = document.getElementById("welcomeMessage");
 const memberAvatar = document.getElementById("memberAvatar");
 const adminLink = document.getElementById("adminLink");
 
-let navigationUserId = null;
-
 function safe(value) {
   return String(value ?? "").replace(/[&<>"']/g, c => ({
     "&":"&amp;",
@@ -293,8 +300,6 @@ function safe(value) {
 }
 
 async function updateNavigation(user) {
-  navigationUserId = user?.id || null;
-
   if (!user) {
     signedOutLinks.style.display = "inline-flex";
     memberArea.style.display = "none";
@@ -308,17 +313,12 @@ async function updateNavigation(user) {
   memberArea.style.display = "inline-flex";
   document.getElementById("heroJoinButton").style.display = "none";
   document.getElementById("registerButton").style.display = "none";
-  adminLink.style.display = "none";
 
-  const { data: profile, error: profileError } = await db
+  const { data: profile } = await db
     .from("profiles")
     .select("display_name, avatar_url")
     .eq("id", user.id)
     .maybeSingle();
-
-  if (navigationUserId !== user.id) return;
-
-  if (profileError) console.error("Profile error:", profileError);
 
   welcomeMessage.textContent =
     "Welcome, " + (
@@ -331,15 +331,11 @@ async function updateNavigation(user) {
   memberAvatar.src = profile?.avatar_url ||
     "https://placehold.co/80x80/e4eee6/245c45?text=Profile";
 
-  const { data: role, error: roleError } = await db
+  const { data: role } = await db
     .from("user_roles")
     .select("role")
     .eq("user_id", user.id)
     .maybeSingle();
-
-  if (navigationUserId !== user.id) return;
-
-  if (roleError) console.error("Role error:", roleError);
 
   adminLink.style.display =
     role && ["admin", "owner"].includes(role.role)
@@ -373,7 +369,7 @@ async function loadEvents() {
     return;
   }
 
-  if (!data || !data.length) {
+  if (!data.length) {
     box.innerHTML =
       '<p class="status">No upcoming events yet. Check back soon!</p>';
     return;
@@ -404,7 +400,7 @@ async function loadAnnouncements() {
     return;
   }
 
-  if (!data || !data.length) {
+  if (!data.length) {
     box.innerHTML =
       '<p class="status">No announcements yet.</p>';
     return;
@@ -433,7 +429,7 @@ async function loadPhotos() {
     return;
   }
 
-  if (!data || !data.length) {
+  if (!data.length) {
     box.innerHTML =
       '<div class="photo-placeholder">Community photos will appear here!</div>';
     return;
