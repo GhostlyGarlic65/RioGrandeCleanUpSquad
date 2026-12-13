@@ -1,0 +1,158 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Member Sign In | Rio Grande Clean Up Squad</title>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f2f7f3;
+      color: #234536;
+    }
+
+    header {
+      background: #245c45;
+      color: white;
+      padding: 22px;
+      text-align: center;
+    }
+
+    .container {
+      max-width: 420px;
+      margin: 65px auto;
+      padding: 30px;
+      background: white;
+      border-radius: 14px;
+      box-shadow: 0 4px 18px #00000012;
+    }
+
+    h2 { text-align: center; }
+
+    input {
+      width: 100%;
+      padding: 13px;
+      margin: 10px 0;
+      border: 1px solid #ccc;
+      border-radius: 7px;
+      font-size: 16px;
+    }
+
+    button {
+      width: 100%;
+      padding: 14px;
+      background: #245c45;
+      color: white;
+      border: none;
+      border-radius: 7px;
+      font-size: 16px;
+      cursor: pointer;
+      margin-top: 12px;
+    }
+
+    button:hover { background: #17432f; }
+
+    .message {
+      text-align: center;
+      margin-top: 15px;
+      overflow-wrap: anywhere;
+    }
+
+    .links {
+      text-align: center;
+      margin-top: 20px;
+    }
+
+    a { color: #245c45; }
+  </style>
+</head>
+
+<body>
+  <header>
+    <h1>Rio Grande Clean Up Squad</h1>
+    <p>Member Sign In</p>
+  </header>
+
+  <main class="container">
+    <h2>Welcome Back!</h2>
+    <p style="text-align:center">Sign in to your member account.</p>
+
+    <form id="signinForm">
+      <input
+        type="email"
+        id="email"
+        placeholder="Email address"
+        autocomplete="email"
+        required
+      >
+
+      <input
+        type="password"
+        id="password"
+        placeholder="Password"
+        autocomplete="current-password"
+        required
+      >
+
+      <button type="submit" id="signinButton">Sign In</button>
+    </form>
+
+    <p class="message" id="message" role="status"></p>
+
+    <div class="links">
+      <p><a href="signup.html">Create an account</a></p>
+      <p><a href="index.html">Back to Home</a></p>
+    </div>
+  </main>
+
+  <script>
+    const SUPABASE_URL = "https://jckwlrkvdorykxmrgryi.supabase.co";
+
+    // Copy your existing Supabase publishable/anon key
+    // from signup.html into the line below.
+    const SUPABASE_KEY = "sb_publishable_KbV70I9QMl95XKhVVOxqIA_tsxi5Y-v";
+
+    const supabaseClient = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_KEY
+    );
+
+    const form = document.getElementById("signinForm");
+    const message = document.getElementById("message");
+    const button = document.getElementById("signinButton");
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      message.textContent = "Signing in...";
+      button.disabled = true;
+
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+
+      const { data, error } = await supabaseClient.auth.signInWithPassword({
+        email,
+        password
+      });
+
+      button.disabled = false;
+
+      if (error) {
+        message.textContent = error.message;
+        return;
+      }
+
+      message.textContent = "Sign in successful!";
+
+      window.location.href = "index.html";
+    });
+  </script>
+</body>
+</html>

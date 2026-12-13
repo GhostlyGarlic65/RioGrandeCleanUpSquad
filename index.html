@@ -7,9 +7,7 @@
   <title>Rio Grande Clean Up Squad</title>
 
   <style>
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     body {
       margin: 0;
@@ -46,9 +44,7 @@
       font-weight: bold;
     }
 
-    nav a:hover {
-      text-decoration: underline;
-    }
+    nav a:hover { text-decoration: underline; }
 
     .hero {
       min-height: 470px;
@@ -76,7 +72,7 @@
 
     .button {
       display: inline-block;
-      background: #ffffff;
+      background: white;
       color: #174d38;
       padding: 14px 25px;
       border-radius: 7px;
@@ -86,8 +82,10 @@
       width: fit-content;
     }
 
-    .button:hover {
-      background: #e3eee7;
+    .button:hover { background: #e3eee7; }
+
+    .signin-button {
+      background: #d8eadf;
     }
 
     section {
@@ -95,9 +93,7 @@
       text-align: center;
     }
 
-    .events {
-      background: white;
-    }
+    .events { background: white; }
 
     .coming-soon {
       background: #e4eee7;
@@ -114,9 +110,7 @@
       margin-top: 20px;
     }
 
-    .join {
-      background: #e4eee7;
-    }
+    .join { background: #e4eee7; }
 
     footer {
       background: #174d38;
@@ -126,9 +120,7 @@
     }
 
     @media (max-width: 600px) {
-      .hero h1 {
-        font-size: 34px;
-      }
+      .hero h1 { font-size: 34px; }
 
       nav {
         flex-direction: column;
@@ -149,6 +141,7 @@
       <a href="#events">Events</a>
       <a href="#gallery">Gallery</a>
       <a href="signup.html">Join the Squad</a>
+      <a href="signin.html">Sign In</a>
     </div>
   </nav>
 
@@ -164,6 +157,7 @@
     </p>
 
     <a href="signup.html" class="button">Join the Squad</a>
+    <a href="signin.html" class="button signin-button">Member Sign In</a>
   </section>
 
   <section class="events" id="events">
@@ -192,18 +186,20 @@
     <p>Rio Grande Clean Up Squad</p>
     <p>Helping keep Albuquerque beautiful.</p>
   </footer>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-<script>
-  const SUPABASE_URL = "https://jckwlrkvdorykxmrgryi.supabase.co";
-  const SUPABASE_KEY = "sb_publishable_KbV70I9QMl95XKhVVOxqIA_tsxi5Y-v";
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-  const supabaseClient = window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_KEY
-  );
+  <script>
+    const SUPABASE_URL = "https://jckwlrkvdorykxmrgryi.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_KbV70I9QMl95XKhVVOxqIA_tsxi5Y-v";
 
-  console.log("Supabase connection is ready!");
-</script>
+    const supabaseClient = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_KEY
+    );
+
+    console.log("Supabase connection is ready!");
+  </script>
+
 </body>
 </html>
