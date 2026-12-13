@@ -4,24 +4,26 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Rio Grande Clean Up Squad</title>
+  <title>My Profile | Rio Grande Clean Up Squad</title>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <style>
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+    }
 
     body {
       margin: 0;
       font-family: Arial, sans-serif;
-      color: #173d30;
       background: #f3f8f5;
+      color: #173d30;
     }
 
     header {
       background: #104b38;
       color: white;
-      padding: 18px 7%;
+      padding: 20px 7%;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -29,135 +31,108 @@
       gap: 15px;
     }
 
-    header h2 { margin: 0; }
-
-    nav {
-      display: flex;
-      gap: 18px;
-      flex-wrap: wrap;
-      align-items: center;
+    header h2 {
+      margin: 0;
     }
 
-    nav a {
+    header a {
       color: white;
       text-decoration: none;
-    }
-
-    #memberArea {
-      display: none;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    #memberAvatar {
-      width: 38px;
-      height: 38px;
-      border-radius: 50%;
-      object-fit: cover;
-    }
-
-    #signOutButton {
-      background: #f0c95b;
-      color: #173d30;
-      border: 0;
-      border-radius: 7px;
-      padding: 9px 14px;
-      cursor: pointer;
-      font-weight: bold;
-    }
-
-    .hero {
-      min-height: 390px;
-      padding: 90px 8%;
-      color: white;
-      background: linear-gradient(90deg, #104b38, #267b62);
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-    }
-
-    .hero h1 {
-      font-size: clamp(36px, 6vw, 58px);
-      max-width: 750px;
-      margin: 0 0 15px;
-    }
-
-    .hero p {
-      font-size: 21px;
-      max-width: 650px;
-      line-height: 1.5;
-    }
-
-    .btn {
-      display: inline-block;
-      background: #f0c95b;
-      color: #173d30;
-      padding: 14px 24px;
-      border-radius: 8px;
-      text-decoration: none;
-      font-weight: bold;
-      border: 0;
-      cursor: pointer;
-      width: fit-content;
     }
 
     main {
-      max-width: 1150px;
-      margin: auto;
-      padding: 45px 20px;
+      max-width: 650px;
+      margin: 45px auto;
+      padding: 20px;
     }
 
-    section { margin-bottom: 55px; }
-
-    h2 { font-size: 30px; }
-
-    .cards {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 20px;
-    }
-
-    .card {
+    .profile-card {
       background: white;
-      padding: 25px;
-      border-radius: 14px;
+      padding: 35px;
+      border-radius: 16px;
       box-shadow: 0 3px 14px #173d3010;
     }
 
-    .card h3 { margin-top: 0; }
-
-    .photo-placeholder {
-      background: #dcebe2;
-      min-height: 180px;
-      border-radius: 12px;
-      display: grid;
-      place-items: center;
+    h1 {
+      margin-top: 0;
       text-align: center;
-      padding: 20px;
-      color: #245a43;
     }
 
-    .join {
+    .avatar-area {
+      text-align: center;
+      margin: 25px 0;
+    }
+
+    #avatarPreview {
+      width: 130px;
+      height: 130px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 4px solid #dcebe2;
+      display: block;
+      margin: 0 auto 15px;
+    }
+
+    label {
+      display: block;
+      font-weight: bold;
+      margin: 20px 0 8px;
+    }
+
+    input, textarea {
+      width: 100%;
+      padding: 13px;
+      border: 1px solid #cbd9d0;
+      border-radius: 8px;
+      font: inherit;
+    }
+
+    textarea {
+      min-height: 110px;
+      resize: vertical;
+    }
+
+    input[type="file"] {
+      border: none;
+      padding: 10px 0;
+    }
+
+    button, .home-button {
+      display: inline-block;
+      padding: 13px 20px;
+      border: none;
+      border-radius: 8px;
+      background: #104b38;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+      text-decoration: none;
+      font-size: 15px;
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .home-button {
       background: #e1f0e5;
-      padding: 30px;
-      border-radius: 14px;
+      color: #173d30;
+      margin-top: 12px;
+    }
+
+    #message {
+      margin-top: 18px;
+      text-align: center;
+      font-weight: bold;
     }
 
     footer {
       background: #104b38;
       color: white;
       text-align: center;
-      padding: 30px;
-    }
-
-    @media (max-width: 600px) {
-      header {
-        align-items: flex-start;
-        flex-direction: column;
-      }
-
-      .hero { padding: 65px 7%; }
+      padding: 25px;
+      margin-top: 50px;
     }
   </style>
 </head>
@@ -166,68 +141,64 @@
 
 <header>
   <h2>🌿 Rio Grande Clean Up Squad</h2>
-
-  <nav>
-    <a href="#home">Home</a>
-    <a href="#mission">Our Mission</a>
-    <a href="#events">Events</a>
-    <a href="#gallery">Gallery</a>
-    <a href="#join">Join Us</a>
-
-    <span id="signedOutLinks">
-      <a href="signin.html">Sign In</a>
-      <a href="signup.html">Join the Squad</a>
-    </span>
-
-    <span id="memberArea">
-      <img id="memberAvatar"
-        src="https://placehold.co/80x80/e4eee6/245c45?text=Profile"
-        alt="Profile picture">
-
-      <span id="welcomeMessage"></span>
-
-      <a href="profile.html">My Profile</a>
-
-      <button id="signOutButton">Sign Out</button>
-    </span>
-  </nav>
+  <a href="https://riograndecleanupsquad.org/">Home</a>
 </header>
 
-<div class="hero" id="home">
-  <h1>One person can't clean all of Albuquerque, but a squad can.</h1>
-  <p>Come together with your community to help keep the Rio Grande and Albuquerque clean.</p>
-  <a class="btn" href="#join" id="heroJoinButton">Join the Squad</a>
-</div>
-
 <main>
-  <section id="mission">
-    <h2>Our Mission</h2>
-    <p>We bring people together to protect our environment, clean up our community, and make a positive difference along the Rio Grande.</p>
-  </section>
+  <div class="profile-card">
 
-  <section id="events">
-    <h2>Cleanup Events</h2>
-    <div class="cards">
-      <div class="card">
-        <h3>Coming Soon!</h3>
-        <p>Our next cleanup events will be announced here.</p>
-      </div>
+    <h1>My Profile</h1>
+    <p style="text-align:center;">
+      Customize your Squad member profile.
+    </p>
+
+    <div class="avatar-area">
+      <img
+        id="avatarPreview"
+        src="https://placehold.co/150x150/e4eee6/245c45?text=Profile"
+        alt="Profile picture"
+      >
+
+      <label for="avatarInput">Change Profile Picture</label>
+      <input
+        type="file"
+        id="avatarInput"
+        accept="image/png,image/jpeg,image/webp"
+      >
+      <small>JPG, PNG, or WebP. Maximum 2 MB.</small>
     </div>
-  </section>
 
-  <section id="gallery">
-    <h2>Our Community</h2>
-    <div class="photo-placeholder">
-      Real Rio Grande and Sandia Mountains photography will go here.
-    </div>
-  </section>
+    <form id="profileForm">
 
-  <section class="join" id="join">
-    <h2>Join the Squad!</h2>
-    <p>Want to help make Albuquerque cleaner? We'd love to have you.</p>
-    <p>Our Squad Member registration portal is coming soon.</p>
-    <a class="btn" href="mailto:">Contact Us</a>
-  </section>
+      <label for="displayName">Display Name</label>
+      <input
+        type="text"
+        id="displayName"
+        maxlength="40"
+        placeholder="Your display name"
+      >
+
+      <label for="bio">About Me</label>
+      <textarea
+        id="bio"
+        maxlength="300"
+        placeholder="Tell the squad a little about yourself..."
+      ></textarea>
+
+      <button type="submit" id="saveButton">
+        Save Profile
+      </button>
+
+    </form>
+
+    <p id="message"></p>
+
+    <a class="home-button"
+       href="https://riograndecleanupsquad.org/">
+      Back to Homepage
+    </a>
+
+  </div>
 </main>
 
 <footer>
@@ -239,6 +210,7 @@
   const SUPABASE_URL =
     "https://jckwlrkvdorykxmrgryi.supabase.co";
 
+  // Use your existing Supabase publishable key.
   const SUPABASE_KEY = "sb_publishable_KbV70I9QMl95XKhVVOxqIA_tsxi5Y-v";
 
   const supabaseClient = window.supabase.createClient(
@@ -246,81 +218,135 @@
     SUPABASE_KEY
   );
 
-  const signedOutLinks = document.getElementById("signedOutLinks");
-  const memberArea = document.getElementById("memberArea");
-  const welcomeMessage = document.getElementById("welcomeMessage");
-  const memberAvatar = document.getElementById("memberAvatar");
-  const signOutButton = document.getElementById("signOutButton");
-  const heroJoinButton = document.getElementById("heroJoinButton");
+  const profileForm = document.getElementById("profileForm");
+  const displayName = document.getElementById("displayName");
+  const bio = document.getElementById("bio");
+  const avatarInput = document.getElementById("avatarInput");
+  const avatarPreview = document.getElementById("avatarPreview");
+  const saveButton = document.getElementById("saveButton");
+  const message = document.getElementById("message");
 
-  async function updateNavigation(user) {
-    if (!user) {
-      signedOutLinks.style.display = "inline";
-      memberArea.style.display = "none";
-      heroJoinButton.style.display = "inline-block";
+  let currentUser = null;
+  let currentAvatarUrl = null;
+
+  async function loadProfile() {
+    message.textContent = "Loading profile...";
+
+    const { data: authData, error: authError } =
+      await supabaseClient.auth.getUser();
+
+    if (authError || !authData.user) {
+      window.location.href = "signin.html";
       return;
     }
 
-    signedOutLinks.style.display = "none";
-    memberArea.style.display = "inline-flex";
-    heroJoinButton.style.display = "none";
+    currentUser = authData.user;
 
-    const { data: profile, error } = await supabaseClient
+    const { data, error } = await supabaseClient
       .from("profiles")
-      .select("display_name, avatar_url")
-      .eq("id", user.id)
+      .select("display_name, bio, avatar_url")
+      .eq("id", currentUser.id)
       .maybeSingle();
 
     if (error) {
-      console.error("Profile loading error:", error.message);
-    }
-
-    const name =
-      profile?.display_name ||
-      user.user_metadata?.first_name ||
-      user.email?.split("@")[0] ||
-      "Member";
-
-    welcomeMessage.textContent = "Welcome, " + name + "!";
-
-    memberAvatar.src =
-      profile?.avatar_url ||
-      "https://placehold.co/80x80/e4eee6/245c45?text=Profile";
-  }
-
-  signOutButton.addEventListener("click", async () => {
-    signOutButton.disabled = true;
-
-    const { error } = await supabaseClient.auth.signOut();
-
-    if (error) {
-      alert("Could not sign out: " + error.message);
-      signOutButton.disabled = false;
-      return;
-    }
-
-    window.location.reload();
-  });
-
-  async function startPage() {
-    const { data, error } =
-      await supabaseClient.auth.getSession();
-
-    if (error) {
+      message.textContent = "Could not load your profile.";
       console.error(error);
       return;
     }
 
-    await updateNavigation(data.session?.user ?? null);
+    displayName.value = data?.display_name || "";
+    bio.value = data?.bio || "";
+    currentAvatarUrl = data?.avatar_url || null;
+
+    if (currentAvatarUrl) {
+      avatarPreview.src = currentAvatarUrl;
+    }
+
+    message.textContent = "";
   }
 
-  supabaseClient.auth.onAuthStateChange((event, session) => {
-    updateNavigation(session?.user ?? null);
+  avatarInput.addEventListener("change", () => {
+    const file = avatarInput.files[0];
+
+    if (!file) return;
+
+    if (file.size > 2 * 1024 * 1024) {
+      message.textContent = "Your image must be smaller than 2 MB.";
+      avatarInput.value = "";
+      return;
+    }
+
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+      message.textContent = "Please choose a JPG, PNG, or WebP image.";
+      avatarInput.value = "";
+      return;
+    }
+
+    avatarPreview.src = URL.createObjectURL(file);
+    message.textContent = "";
   });
 
-  startPage();
+  profileForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    if (!currentUser) return;
+
+    saveButton.disabled = true;
+    message.textContent = "Saving your profile...";
+
+    try {
+      let avatarUrl = currentAvatarUrl;
+      const file = avatarInput.files[0];
+
+      if (file) {
+        const extension = file.name.split(".").pop().toLowerCase();
+        const filePath =
+          currentUser.id + "/avatar-" + Date.now() + "." + extension;
+
+        const { error: uploadError } = await supabaseClient.storage
+          .from("avatars")
+          .upload(filePath, file, {
+            upsert: false,
+            contentType: file.type
+          });
+
+        if (uploadError) throw uploadError;
+
+        const { data: publicData } = supabaseClient.storage
+          .from("avatars")
+          .getPublicUrl(filePath);
+
+        avatarUrl = publicData.publicUrl;
+      }
+
+      const { error: saveError } = await supabaseClient
+        .from("profiles")
+        .upsert({
+          id: currentUser.id,
+          display_name: displayName.value.trim(),
+          bio: bio.value.trim(),
+          avatar_url: avatarUrl
+        }, {
+          onConflict: "id"
+        });
+
+      if (saveError) throw saveError;
+
+      currentAvatarUrl = avatarUrl;
+      avatarInput.value = "";
+
+      message.textContent = "Profile saved successfully!";
+
+    } catch (error) {
+      console.error(error);
+      message.textContent = "Error saving profile: " + error.message;
+    }
+
+    saveButton.disabled = false;
+  });
+
+  loadProfile();
 </script>
 
 </body>
 </html>
-
