@@ -104,7 +104,7 @@
 <header>
   <h1>Rio Grande Clean Up Squad</h1>
   <nav>
-    <a href="index.html">Home</a>
+    <a href="https://riograndecleanupsquad.org/">Home</a>
     <a href="profile.html">My Profile</a>
   </nav>
 </header>
@@ -151,8 +151,7 @@
   const SUPABASE_URL =
     "https://jckwlrkvdorykxmrgryi.supabase.co";
 
-  // Use the same publishable key as index.html.
-  const SUPABASE_KEY = "sb_publishable_KbV70I9QMl95XKhVVOxqIA_tsxi5Y-v"
+  const SUPABASE_KEY = "YOUR_EXISTING_PUBLISHABLE_KEY";
 
   const supabaseClient = window.supabase.createClient(
     SUPABASE_URL,
@@ -172,8 +171,7 @@
   async function loadProfile() {
     message.textContent = "Loading profile...";
 
-    const { data, error } =
-      await supabaseClient.auth.getUser();
+    const { data, error } = await supabaseClient.auth.getUser();
 
     if (error || !data.user) {
       window.location.replace("signin.html");
@@ -187,22 +185,18 @@
         .from("profiles")
         .select("display_name, bio, avatar_url")
         .eq("id", currentUser.id)
-        .single();
+        .maybeSingle();
 
     if (profileError) {
-      message.textContent =
-        "Could not load your profile: " + profileError.message;
+      message.textContent = "Could not load profile: " + profileError.message;
       return;
     }
 
-    displayName.value =
-      profile.display_name ||
-      currentUser.user_metadata?.first_name ||
-      "";
+    displayName.value = profile?.display_name ||
+      currentUser.user_metadata?.first_name || "";
 
-    bio.value = profile.bio || "";
-
-    currentAvatarUrl = profile.avatar_url || null;
+    bio.value = profile?.bio || "";
+    currentAvatarUrl = profile?.avatar_url || null;
 
     if (currentAvatarUrl) {
       avatarPreview.src = currentAvatarUrl;
@@ -289,7 +283,7 @@
   });
 
   document.getElementById("homeButton").addEventListener("click", () => {
-    window.location.href = "index.html";
+    window.location.href = "https://riograndecleanupsquad.org/";
   });
 
   loadProfile();
