@@ -2,332 +2,442 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Rio Grande Clean Up Squad</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rio Grande Clean Up Squad</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+* { box-sizing: border-box; }
 
-  <style>
-    * { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  color: #173d30;
+  background: #f3f8f5;
+}
 
-    body {
-      margin: 0;
-      font-family: Arial, sans-serif;
-      color: #173d30;
-      background: #f3f8f5;
-    }
+header {
+  background: #104b38;
+  color: white;
+  padding: 18px 7%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 15px;
+}
 
-    header {
-      background: #104b38;
-      color: white;
-      padding: 18px 7%;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 15px;
-    }
+header h2 { margin: 0; }
 
-    header h2 { margin: 0; }
+nav {
+  display: flex;
+  gap: 18px;
+  flex-wrap: wrap;
+  align-items: center;
+}
 
-    nav {
-      display: flex;
-      gap: 18px;
-      flex-wrap: wrap;
-      align-items: center;
-    }
+nav a {
+  color: white;
+  text-decoration: none;
+}
 
-    nav a {
-      color: white;
-      text-decoration: none;
-    }
+nav a:hover { text-decoration: underline; }
 
-    #signedOutLinks {
-      display: inline-flex;
-      gap: 18px;
-      align-items: center;
-    }
+#signedOutLinks, #memberArea {
+  display: inline-flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
 
-    #memberArea {
-      display: none;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
+#memberArea { display: none; }
 
-    #memberAvatar {
-      width: 38px;
-      height: 38px;
-      border-radius: 50%;
-      object-fit: cover;
-    }
+#memberAvatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  object-fit: cover;
+}
 
-    #signOutButton {
-      background: #f0c95b;
-      color: #173d30;
-      border: 0;
-      border-radius: 7px;
-      padding: 9px 14px;
-      cursor: pointer;
-      font-weight: bold;
-    }
+#signOutButton {
+  background: #f0c95b;
+  color: #173d30;
+  border: 0;
+  border-radius: 7px;
+  padding: 9px 14px;
+  cursor: pointer;
+  font-weight: bold;
+}
 
-    .hero {
-      min-height: 390px;
-      padding: 90px 8%;
-      color: white;
-      background: linear-gradient(90deg, #104b38, #267b62);
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-    }
+.hero {
+  min-height: 390px;
+  padding: 90px 8%;
+  color: white;
+  background: linear-gradient(90deg, #104b38, #267b62);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
 
-    .hero h1 {
-      font-size: clamp(36px, 6vw, 58px);
-      max-width: 750px;
-      margin: 0 0 15px;
-    }
+.hero h1 {
+  font-size: clamp(36px, 6vw, 58px);
+  max-width: 750px;
+  margin: 0 0 15px;
+}
 
-    .hero p {
-      font-size: 21px;
-      max-width: 650px;
-      line-height: 1.5;
-    }
+.hero p {
+  font-size: 21px;
+  max-width: 650px;
+  line-height: 1.5;
+}
 
-    .btn {
-      display: inline-block;
-      background: #f0c95b;
-      color: #173d30;
-      padding: 14px 24px;
-      border-radius: 8px;
-      text-decoration: none;
-      font-weight: bold;
-      width: fit-content;
-    }
+.btn {
+  display: inline-block;
+  background: #f0c95b;
+  color: #173d30;
+  padding: 14px 24px;
+  border-radius: 8px;
+  text-decoration: none;
+  font-weight: bold;
+  width: fit-content;
+}
 
-    main {
-      max-width: 1150px;
-      margin: auto;
-      padding: 45px 20px;
-    }
+main {
+  max-width: 1150px;
+  margin: auto;
+  padding: 45px 20px;
+}
 
-    section { margin-bottom: 55px; }
+section { margin-bottom: 55px; }
 
-    h2 { font-size: 30px; }
+h2 { font-size: 30px; }
 
-    .cards {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 20px;
-    }
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 20px;
+}
 
-    .card {
-      background: white;
-      padding: 25px;
-      border-radius: 14px;
-    }
+.card {
+  background: white;
+  padding: 25px;
+  border-radius: 14px;
+  box-shadow: 0 2px 8px #0000000c;
+}
 
-    .photo-placeholder {
-      background: #dcebe2;
-      min-height: 180px;
-      border-radius: 12px;
-      display: grid;
-      place-items: center;
-      text-align: center;
-      padding: 20px;
-      color: #245a43;
-    }
+.card img {
+  width: 100%;
+  max-height: 230px;
+  object-fit: cover;
+  border-radius: 9px;
+}
 
-    footer {
-      background: #104b38;
-      color: white;
-      text-align: center;
-      padding: 30px;
-    }
+.card small { color: #63766a; }
 
-    @media (max-width: 600px) {
-      header {
-        align-items: flex-start;
-        flex-direction: column;
-      }
+.photo-placeholder {
+  background: #dcebe2;
+  min-height: 180px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  padding: 20px;
+  color: #245a43;
+}
 
-      .hero { padding: 65px 7%; }
-    }
-  </style>
+#adminLink {
+  display: none;
+  background: #f0c95b;
+  color: #173d30;
+  padding: 8px 12px;
+  border-radius: 7px;
+  font-weight: bold;
+}
+
+footer {
+  background: #104b38;
+  color: white;
+  text-align: center;
+  padding: 30px;
+}
+
+.status { color: #65766c; }
+
+@media(max-width:600px) {
+  header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .hero { padding: 65px 7%; }
+}
+</style>
 </head>
 
 <body>
 
 <header>
-  <h2>🌿 Rio Grande Clean Up Squad</h2>
+<h2>🌿 Rio Grande Clean Up Squad</h2>
 
-  <nav>
-    <a href="#home">Home</a>
-    <a href="#mission">Our Mission</a>
-    <a href="#events">Events</a>
-    <a href="#gallery">Gallery</a>
-    <a href="#join">Join Us</a>
+<nav>
+<a href="#home">Home</a>
+<a href="#mission">Our Mission</a>
+<a href="#events">Events</a>
+<a href="#announcements">News</a>
+<a href="#gallery">Gallery</a>
+<a href="#join">Join Us</a>
 
-    <span id="signedOutLinks">
-      <a href="signin.html">Sign In</a>
-      <a href="signup.html">Join the Squad</a>
-    </span>
+<span id="signedOutLinks">
+<a href="signin.html">Sign In</a>
+<a href="signup.html">Join the Squad</a>
+</span>
 
-    <span id="memberArea">
-      <img
-        id="memberAvatar"
-        src="https://placehold.co/80x80/e4eee6/245c45?text=Profile"
-        alt="Profile picture"
-      >
+<span id="memberArea">
+<img id="memberAvatar"
+src="https://placehold.co/80x80/e4eee6/245c45?text=Profile"
+alt="Profile picture">
+<span id="welcomeMessage"></span>
+<a href="profile.html">My Profile</a>
+<button id="signOutButton">Sign Out</button>
+</span>
 
-      <span id="welcomeMessage"></span>
-
-      <a href="profile.html">My Profile</a>
-
-      <button id="signOutButton">Sign Out</button>
-    </span>
-  </nav>
+<a href="admin-login.html" id="adminLink">Admin Dashboard</a>
+</nav>
 </header>
 
 <div class="hero" id="home">
-  <h1>One person can't clean all of Albuquerque, but a squad can.</h1>
-  <p>
-    Come together with your community to help keep
-    the Rio Grande and Albuquerque clean.
-  </p>
-  <a class="btn" href="signup.html" id="heroJoinButton">Join the Squad</a>
+<h1>One person can't clean all of Albuquerque, but a squad can.</h1>
+<p>
+Come together with your community to help keep
+the Rio Grande and Albuquerque clean.
+</p>
+<a class="btn" href="signup.html" id="heroJoinButton">Join the Squad</a>
 </div>
 
 <main>
 
-  <section id="mission">
-    <h2>Our Mission</h2>
-    <p>
-      We bring people together to protect our environment,
-      clean up our community, and make a positive difference
-      along the Rio Grande.
-    </p>
-  </section>
+<section id="mission">
+<h2>Our Mission</h2>
+<p>
+We bring people together to protect our environment,
+clean up our community, and make a positive difference
+along the Rio Grande.
+</p>
+</section>
 
-  <section id="events">
-    <h2>Cleanup Events</h2>
-    <div class="cards">
-      <div class="card">
-        <h3>Coming Soon!</h3>
-        <p>Our next cleanup events will be announced here.</p>
-      </div>
-    </div>
-  </section>
+<section id="events">
+<h2>Upcoming Cleanup Events</h2>
+<div class="cards" id="eventsList">
+<p class="status">Loading cleanup events...</p>
+</div>
+</section>
 
-  <section id="gallery">
-    <h2>Our Community</h2>
-    <div class="photo-placeholder">
-      Real Rio Grande and Sandia Mountains photography will go here.
-    </div>
-  </section>
+<section id="announcements">
+<h2>Latest Announcements</h2>
+<div class="cards" id="announcementsList">
+<p class="status">Loading announcements...</p>
+</div>
+</section>
 
-  <section id="join">
-    <h2>Join the Squad!</h2>
-    <p>Want to help make Albuquerque cleaner? We'd love to have you.</p>
-    <a class="btn" href="signup.html" id="registerButton">Register Here</a>
-  </section>
+<section id="gallery">
+<h2>Community Photos</h2>
+<div class="cards" id="photosList">
+<p class="status">Loading community photos...</p>
+</div>
+</section>
+
+<section id="join">
+<h2>Join the Squad!</h2>
+<p>Want to help make Albuquerque cleaner? We'd love to have you.</p>
+<a class="btn" href="signup.html" id="registerButton">Register Here</a>
+</section>
 
 </main>
 
 <footer>
-  <p>Rio Grande Clean Up Squad</p>
-  <p>One community. One river. One squad.</p>
+<p>Rio Grande Clean Up Squad</p>
+<p>One community. One river. One squad.</p>
 </footer>
 
 <script>
-  const SUPABASE_URL =
-    "https://jckwlrkvdorykxmrgryi.supabase.co";
+const SUPABASE_URL = "https://jckwlrkvdorykxmrgryi.supabase.co";
+const SUPABASE_KEY = "sb_publishable_KbV70I9QMl95XKhVVOxqIA_tsxi5Y-v";
 
-  // Use your existing Supabase publishable key.
-  const SUPABASE_KEY = "sb_publishable_KbV70I9QMl95XKhVVOxqIA_tsxi5Y-v";
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-  const supabaseClient = window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_KEY
-  );
+const signedOutLinks = document.getElementById("signedOutLinks");
+const memberArea = document.getElementById("memberArea");
+const welcomeMessage = document.getElementById("welcomeMessage");
+const memberAvatar = document.getElementById("memberAvatar");
+const adminLink = document.getElementById("adminLink");
 
-  const signedOutLinks = document.getElementById("signedOutLinks");
-  const memberArea = document.getElementById("memberArea");
-  const welcomeMessage = document.getElementById("welcomeMessage");
-  const memberAvatar = document.getElementById("memberAvatar");
-  const signOutButton = document.getElementById("signOutButton");
-  const heroJoinButton = document.getElementById("heroJoinButton");
-  const registerButton = document.getElementById("registerButton");
+function safe(value) {
+  return String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;", "<":"&lt;", ">":"&gt;",
+    '"':"&quot;", "'":"&#39;"
+  })[c]);
+}
 
-  async function updateNavigation(user) {
-    if (!user) {
-      signedOutLinks.style.display = "inline-flex";
-      memberArea.style.display = "none";
-      heroJoinButton.style.display = "inline-block";
-      registerButton.style.display = "inline-block";
-      return;
-    }
+async function updateNavigation(user) {
+  if (!user) {
+    signedOutLinks.style.display = "inline-flex";
+    memberArea.style.display = "none";
+    adminLink.style.display = "none";
+    document.getElementById("heroJoinButton").style.display = "inline-block";
+    document.getElementById("registerButton").style.display = "inline-block";
+    return;
+  }
 
-    signedOutLinks.style.display = "none";
-    memberArea.style.display = "inline-flex";
-    heroJoinButton.style.display = "none";
-    registerButton.style.display = "none";
+  signedOutLinks.style.display = "none";
+  memberArea.style.display = "inline-flex";
+  document.getElementById("heroJoinButton").style.display = "none";
+  document.getElementById("registerButton").style.display = "none";
 
-    const { data: profile, error } = await supabaseClient
-      .from("profiles")
-      .select("display_name, avatar_url")
-      .eq("id", user.id)
-      .maybeSingle();
+  const { data: profile } = await db
+    .from("profiles")
+    .select("display_name, avatar_url")
+    .eq("id", user.id)
+    .maybeSingle();
 
-    if (error) {
-      console.error("Profile loading error:", error.message);
-    }
-
-    const name =
+  welcomeMessage.textContent =
+    "Welcome, " + (
       profile?.display_name ||
       user.user_metadata?.first_name ||
       user.email?.split("@")[0] ||
-      "Member";
+      "Member"
+    ) + "!";
 
-    welcomeMessage.textContent = "Welcome, " + name + "!";
+  memberAvatar.src = profile?.avatar_url ||
+    "https://placehold.co/80x80/e4eee6/245c45?text=Profile";
 
-    memberAvatar.src =
-      profile?.avatar_url ||
-      "https://placehold.co/80x80/e4eee6/245c45?text=Profile";
+  const { data: role } = await db
+    .from("user_roles")
+    .select("role")
+    .eq("user_id", user.id)
+    .maybeSingle();
+
+  adminLink.style.display =
+    role && ["admin", "owner"].includes(role.role)
+      ? "inline-block"
+      : "none";
+}
+
+document.getElementById("signOutButton").addEventListener("click", async () => {
+  const { error } = await db.auth.signOut();
+  if (error) {
+    alert(error.message);
+    return;
+  }
+  window.location.reload();
+});
+
+async function loadEvents() {
+  const box = document.getElementById("eventsList");
+
+  const { data, error } = await db
+    .from("cleanup_events")
+    .select("id, name, event_date, location, description")
+    .gte("event_date", new Date().toISOString())
+    .order("event_date", { ascending: true });
+
+  if (error) {
+    box.textContent = "Events could not be loaded.";
+    console.error(error);
+    return;
   }
 
-  signOutButton.addEventListener("click", async () => {
-    signOutButton.disabled = true;
-
-    const { error } = await supabaseClient.auth.signOut();
-
-    if (error) {
-      alert("Could not sign out: " + error.message);
-      signOutButton.disabled = false;
-      return;
-    }
-
-    window.location.reload();
-  });
-
-  async function startPage() {
-    const { data, error } =
-      await supabaseClient.auth.getSession();
-
-    if (error) {
-      console.error(error);
-      return;
-    }
-
-    await updateNavigation(data.session?.user ?? null);
+  if (!data.length) {
+    box.innerHTML = '<p class="status">No upcoming events yet. Check back soon!</p>';
+    return;
   }
 
-  supabaseClient.auth.onAuthStateChange((event, session) => {
-    updateNavigation(session?.user ?? null);
-  });
+  box.innerHTML = data.map(e => `
+    <article class="card">
+      <h3>${safe(e.name)}</h3>
+      <p>${safe(e.description || "")}</p>
+      <p><strong>Location:</strong> ${safe(e.location)}</p>
+      <small>${e.event_date ? new Date(e.event_date).toLocaleString() : ""}</small>
+    </article>
+  `).join("");
+}
 
-  startPage();
+async function loadAnnouncements() {
+  const box = document.getElementById("announcementsList");
+
+  const { data, error } = await db
+    .from("announcements")
+    .select("title, content, created_at")
+    .eq("published", true)
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    box.textContent = "Announcements could not be loaded.";
+    console.error(error);
+    return;
+  }
+
+  if (!data.length) {
+    box.innerHTML = '<p class="status">No announcements yet.</p>';
+    return;
+  }
+
+  box.innerHTML = data.map(a => `
+    <article class="card">
+      <h3>${safe(a.title)}</h3>
+      <p>${safe(a.content)}</p>
+      <small>${a.created_at ? new Date(a.created_at).toLocaleDateString() : ""}</small>
+    </article>
+  `).join("");
+}
+
+async function loadPhotos() {
+  const box = document.getElementById("photosList");
+
+  const { data, error } = await db
+    .from("photos")
+    .select("title, description, image_url, created_at")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    box.textContent = "Community photos could not be loaded.";
+    console.error(error);
+    return;
+  }
+
+  if (!data.length) {
+    box.innerHTML = '<div class="photo-placeholder">Community photos will appear here!</div>';
+    return;
+  }
+
+  box.innerHTML = data.map(p => `
+    <article class="card">
+      <img src="${safe(p.image_url)}" alt="${safe(p.title || "Community photo")}">
+      <h3>${safe(p.title || "Community Photo")}</h3>
+      <p>${safe(p.description || "")}</p>
+    </article>
+  `).join("");
+}
+
+async function startPage() {
+  const { data, error } = await db.auth.getSession();
+
+  if (error) console.error(error);
+
+  await updateNavigation(data?.session?.user || null);
+
+  await Promise.all([
+    loadEvents(),
+    loadAnnouncements(),
+    loadPhotos()
+  ]);
+}
+
+db.auth.onAuthStateChange((event, session) => {
+  updateNavigation(session?.user || null);
+});
+
+startPage();
 </script>
 
 </body>
