@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Sign In | Rio Grande Clean Up Squad</title>
+  <title>Rio Grande Clean Up Squad</title>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
@@ -13,143 +13,225 @@
 
     body {
       margin: 0;
-      min-height: 100vh;
       font-family: Arial, sans-serif;
-      background: #f1f7f2;
+      background: #f2f7f3;
+      color: #234536;
+    }
+
+    header {
+      background: #245c45;
+      color: white;
+      padding: 22px;
+      text-align: center;
+    }
+
+    header h1 { margin: 0 0 12px; }
+
+    nav {
       display: flex;
       justify-content: center;
       align-items: center;
-      padding: 20px;
+      flex-wrap: wrap;
+      gap: 18px;
     }
 
-    .card {
-      background: white;
-      width: 100%;
-      max-width: 420px;
-      padding: 35px;
-      border-radius: 16px;
-      box-shadow: 0 5px 25px rgba(0,0,0,.08);
-    }
-
-    h1 { color: #216b43; text-align: center; }
-
-    p { color: #555; text-align: center; }
-
-    input {
-      width: 100%;
-      padding: 13px;
-      margin: 10px 0;
-      border: 1px solid #ccc;
-      border-radius: 8px;
-      font-size: 16px;
-    }
-
-    button {
-      width: 100%;
-      padding: 14px;
-      background: #216b43;
+    nav a {
       color: white;
-      border: none;
-      border-radius: 8px;
-      font-size: 16px;
-      cursor: pointer;
-      margin-top: 12px;
+      text-decoration: none;
+      font-weight: bold;
     }
 
-    button:disabled { opacity: .6; }
-
-    #message {
-      margin-top: 15px;
-      color: #b42318;
+    main {
+      max-width: 900px;
+      margin: 35px auto;
+      padding: 20px;
       text-align: center;
     }
 
-    a {
-      color: #216b43;
-      display: block;
-      text-align: center;
+    .hero {
+      background: white;
+      padding: 35px 22px;
+      border-radius: 14px;
+      box-shadow: 0 4px 18px #00000012;
+    }
+
+    .hero img {
+      width: 100%;
+      max-width: 650px;
+      border-radius: 12px;
       margin-top: 20px;
+    }
+
+    .button {
+      display: inline-block;
+      padding: 12px 20px;
+      margin: 8px;
+      background: #245c45;
+      color: white;
+      text-decoration: none;
+      border: none;
+      border-radius: 7px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    #memberWelcome {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 15px;
+    }
+
+    #memberAvatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: white;
+    }
+
+    footer {
+      text-align: center;
+      padding: 25px;
+      color: #557362;
     }
   </style>
 </head>
 
 <body>
-  <div class="card">
-    <h1>Welcome Back!</h1>
-    <p>Sign in to Rio Grande Clean Up Squad.</p>
 
-    <form id="signInForm">
-      <input
-        type="email"
-        id="email"
-        placeholder="Email address"
-        required
-      >
+<header>
+  <h1>Rio Grande Clean Up Squad</h1>
 
-      <input
-        type="password"
-        id="password"
-        placeholder="Password"
-        required
-      >
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="mission.html">Our Mission</a>
 
-      <button type="submit" id="signInButton">
-        Sign In
-      </button>
-    </form>
+    <span id="signedOutLinks">
+      <a href="signin.html">Sign In</a>
+      <a href="signup.html">Join the Squad</a>
+    </span>
+  </nav>
 
-    <div id="message"></div>
+  <div id="memberWelcome">
+    <img id="memberAvatar"
+      src="https://placehold.co/80x80/e4eee6/245c45?text=Profile"
+      alt="Profile picture">
 
-    <a href="signup.html">Don't have an account? Join the Squad</a>
-    <a href="index.html">Back to Home</a>
+    <span id="welcomeMessage"></span>
+
+    <a href="profile.html">My Profile</a>
+
+    <button class="button" id="signOutButton">
+      Sign Out
+    </button>
   </div>
+</header>
 
-  <script>
-    const SUPABASE_URL =
-      "https://jckwlrkvdorykxmrgryi.supabase.co";
+<main>
+  <section class="hero">
+    <h2>One kid can't clean up all of Albuquerque, but a squad can try.</h2>
 
-    // Use the same publishable key as index.html.
-    const SUPABASE_KEY = "sb_publishable_KbV70I9QMl95XKhVVOxqIA_tsxi5Y-v";
+    <p>
+      Rio Grande Clean Up Squad does group and individual clean ups
+      in the Albuquerque area to do our small part to help the animals
+      and wildlife in and around our beautiful city.
+    </p>
 
-    const supabaseClient = window.supabase.createClient(
-      SUPABASE_URL,
-      SUPABASE_KEY
-    );
+    <a class="button" href="mission.html">Learn About Our Mission</a>
+    <a class="button" href="signup.html" id="homeJoinButton">Join the Squad</a>
 
-    const form = document.getElementById("signInForm");
-    const message = document.getElementById("message");
-    const button = document.getElementById("signInButton");
+    <img src="rio-grande.webp" alt="Rio Grande nature">
+  </section>
+</main>
 
-    form.addEventListener("submit", async (event) => {
-    console.log("SIGN IN BUTTON CLICKED");
-      event.preventDefault();
+<footer>
+  Rio Grande Clean Up Squad
+</footer>
 
-      message.textContent = "";
-      button.disabled = true;
-      button.textContent = "Signing in...";
+<script>
+  const SUPABASE_URL =
+    "https://jckwlrkvdorykxmrgryi.supabase.co";
 
-      const email = document.getElementById("email").value.trim();
-      const password = document.getElementById("password").value;
+  const SUPABASE_KEY = "YOUR_EXISTING_PUBLISHABLE_KEY";
 
-      const { data, error } =
-        await supabaseClient.auth.signInWithPassword({
-          email,
-          password
-        });
+  const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+  );
 
-      if (error) {
-        message.textContent = error.message;
-        button.disabled = false;
-        button.textContent = "Sign In";
-        return;
-      }
+  const signedOutLinks = document.getElementById("signedOutLinks");
+  const memberWelcome = document.getElementById("memberWelcome");
+  const welcomeMessage = document.getElementById("welcomeMessage");
+  const memberAvatar = document.getElementById("memberAvatar");
+  const signOutButton = document.getElementById("signOutButton");
+  const homeJoinButton = document.getElementById("homeJoinButton");
 
-      if (data.session) {
-        window.location.replace(
-          "https://riograndecleanupsquad.org/"
-        );
-      }
-    });
-  </script>
+  async function updateNavigation(user) {
+    if (!user) {
+      signedOutLinks.style.display = "inline";
+      memberWelcome.style.display = "none";
+      homeJoinButton.style.display = "inline-block";
+      return;
+    }
+
+    signedOutLinks.style.display = "none";
+    homeJoinButton.style.display = "none";
+    memberWelcome.style.display = "flex";
+
+    const { data: profile } = await supabaseClient
+      .from("profiles")
+      .select("display_name, avatar_url")
+      .eq("id", user.id)
+      .maybeSingle();
+
+    const name =
+      profile?.display_name ||
+      user.user_metadata?.first_name ||
+      user.email?.split("@")[0] ||
+      "Member";
+
+    welcomeMessage.textContent = "Welcome, " + name + "!";
+
+    memberAvatar.src =
+      profile?.avatar_url ||
+      "https://placehold.co/80x80/e4eee6/245c45?text=Profile";
+  }
+
+  signOutButton.addEventListener("click", async () => {
+    signOutButton.disabled = true;
+
+    const { error } = await supabaseClient.auth.signOut();
+
+    if (error) {
+      alert("Could not sign out: " + error.message);
+      signOutButton.disabled = false;
+      return;
+    }
+
+    window.location.reload();
+  });
+
+  async function startPage() {
+    const { data, error } =
+      await supabaseClient.auth.getSession();
+
+    if (error) {
+      console.error(error);
+      return;
+    }
+
+    await updateNavigation(data.session?.user ?? null);
+  }
+
+  supabaseClient.auth.onAuthStateChange((event, session) => {
+    updateNavigation(session?.user ?? null);
+  });
+
+  startPage();
+</script>
+
 </body>
 </html>
