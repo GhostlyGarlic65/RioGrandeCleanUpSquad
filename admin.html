@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -93,6 +94,10 @@ input, textarea, select {
   font: inherit;
 }
 
+input[type="checkbox"] {
+  width: auto;
+}
+
 textarea { min-height: 90px; }
 
 .item {
@@ -117,6 +122,26 @@ textarea { min-height: 90px; }
 
 .muted { color: #65766c; }
 
+.admin-label {
+  display: inline-block;
+  background: #e5f2e9;
+  color: #174c3b;
+  padding: 5px 10px;
+  border-radius: 6px;
+  font-weight: bold;
+  font-size: 13px;
+}
+
+.owner-label {
+  display: inline-block;
+  background: #fff1c7;
+  color: #74520b;
+  padding: 5px 10px;
+  border-radius: 6px;
+  font-weight: bold;
+  font-size: 13px;
+}
+
 @media (max-width: 600px) {
   header { align-items: flex-start; }
   .panel { padding: 15px; }
@@ -140,14 +165,17 @@ textarea { min-height: 90px; }
     <button data-panel="announcements">Announcements</button>
     <button data-panel="photos">Community Photos</button>
     <button data-panel="hours">Volunteer Hours</button>
+    <button data-panel="admins">Manage Admins</button>
   </div>
 
+  <!-- MEMBERS -->
   <section id="members" class="panel active">
     <h2>Member Management</h2>
     <p class="muted">Registered members and their account information.</p>
     <div id="membersList">Loading members...</div>
   </section>
 
+  <!-- EVENTS -->
   <section id="events" class="panel">
     <h2>Cleanup Events</h2>
 
@@ -163,13 +191,17 @@ textarea { min-height: 90px; }
     <div id="eventsList">Loading events...</div>
   </section>
 
+  <!-- ANNOUNCEMENTS -->
   <section id="announcements" class="panel">
     <h2>Announcements</h2>
 
     <form id="announcementForm">
       <input id="announcementTitle" placeholder="Announcement title" required>
       <textarea id="announcementContent" placeholder="Announcement message" required></textarea>
-      <label><input id="announcementPublished" type="checkbox" style="width:auto"> Publish immediately</label>
+      <label>
+        <input id="announcementPublished" type="checkbox">
+        Publish immediately
+      </label>
       <button type="submit">Create Announcement</button>
     </form>
 
@@ -177,6 +209,7 @@ textarea { min-height: 90px; }
     <div id="announcementsList">Loading announcements...</div>
   </section>
 
+  <!-- PHOTOS -->
   <section id="photos" class="panel">
     <h2>Community Photos</h2>
 
@@ -191,6 +224,7 @@ textarea { min-height: 90px; }
     <div id="photosList">Loading photos...</div>
   </section>
 
+  <!-- VOLUNTEER HOURS -->
   <section id="hours" class="panel">
     <h2>Volunteer Hours</h2>
 
@@ -210,6 +244,31 @@ textarea { min-height: 90px; }
     <h3>Recorded Volunteer Hours</h3>
     <div id="hoursList">Loading hours...</div>
   </section>
+
+  <!-- MANAGE ADMINS -->
+  <section id="admins" class="panel">
+    <h2>Manage Administrators</h2>
+
+    <p class="muted">
+      Promote registered members to administrator or remove administrator access.
+      The owner account cannot be changed here.
+    </p>
+
+    <h3>Add a New Administrator</h3>
+
+    <form id="promoteForm">
+      <label for="promoteMemberSelect">Choose a member</label>
+      <select id="promoteMemberSelect" required>
+        <option value="">Loading members...</option>
+      </select>
+
+      <button type="submit">Promote to Admin</button>
+    </form>
+
+    <h3>Current Administrators</h3>
+    <div id="adminsList">Loading administrators...</div>
+  </section>
+
 </main>
 
 <script>
@@ -220,6 +279,7 @@ const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 let currentUser = null;
 let memberCache = [];
+let roleCache = [];
 
 function escapeHTML(value) {
   return String(value ?? "").replace(/[&<>"']/g, char => ({
@@ -316,7 +376,11 @@ async function loadMembers() {
     return;
   }
 
-  const roleMap = Object.fromEntries((roles || []).map(r => [r.user_id, r.role]));
+  roleCache = roles || [];
+
+  const roleMap = Object.fromEntries(
+    roleCache.map(r => [r.user_id, r.role])
+  );
 
   document.getElementById("hoursMember").innerHTML =
     '<option value="">Choose a member</option>' +
@@ -325,27 +389,45 @@ async function loadMembers() {
         [m.first_name, m.last_name].filter(Boolean).join(" ") ||
         "Unnamed member";
 
-      return <option value="${escapeHTML(m.id)}">${escapeHTML(name)}</option>;
+      return `<option value="${escapeHTML(m.id)}">${escapeHTML(name)}</option>`;
+    }).join("");
+
+  const promoteSelect = document.getElementById("promoteMemberSelect");
+
+  const eligibleMembers = memberCache.filter(m => {
+    const role = roleMap[m.id];
+    return role !== "admin" && role !== "owner";
+  });
+
+  promoteSelect.innerHTML =
+    '<option value="">Choose a member</option>' +
+    eligibleMembers.map(m => {
+      const name = m.display_name ||
+        [m.first_name, m.last_name].filter(Boolean).join(" ") ||
+        "Unnamed member";
+
+      return `<option value="${escapeHTML(m.id)}">${escapeHTML(name)}</option>`;
     }).join("");
 
   if (!memberCache.length) {
     container.textContent = "No member profiles found yet.";
-    return;
+  } else {
+    container.innerHTML = memberCache.map(m => {
+      const name = m.display_name ||
+        [m.first_name, m.last_name].filter(Boolean).join(" ") ||
+        "Unnamed member";
+
+      return `
+        <div class="item">
+          <h3>${escapeHTML(name)}</h3>
+          <p>Role: ${escapeHTML(roleMap[m.id] || "member")}</p>
+          <p>Bio: ${escapeHTML(m.bio || "No bio provided")}</p>
+          <small>Joined: ${m.created_at ? new Date(m.created_at).toLocaleDateString() : "Unknown"}</small>
+        </div>`;
+    }).join("");
   }
 
-  container.innerHTML = memberCache.map(m => {
-    const name = m.display_name ||
-      [m.first_name, m.last_name].filter(Boolean).join(" ") ||
-      "Unnamed member";
-
-    return `
-      <div class="item">
-        <h3>${escapeHTML(name)}</h3>
-        <p>Role: ${escapeHTML(roleMap[m.id] || "member")}</p>
-        <p>Bio: ${escapeHTML(m.bio || "No bio provided")}</p>
-        <small>Joined: ${m.created_at ? new Date(m.created_at).toLocaleDateString() : "Unknown"}</small>
-      </div>`;
-  }).join("");
+  await loadAdmins();
 }
 
 // CLEANUP EVENTS
@@ -681,9 +763,110 @@ async function deleteHours(id) {
   await loadHours();
 }
 
+// MANAGE ADMINS
+async function loadAdmins() {
+  const container = document.getElementById("adminsList");
+  container.textContent = "Loading administrators...";
+
+  const admins = roleCache.filter(r =>
+    r.role === "admin" || r.role === "owner"
+  );
+
+  if (!admins.length) {
+    container.textContent = "No administrators found.";
+    return;
+  }
+
+  container.innerHTML = admins.map(r => {
+    const member = memberCache.find(m => m.id === r.user_id);
+
+    const name = member
+      ? member.display_name ||
+        [member.first_name, member.last_name].filter(Boolean).join(" ") ||
+        "Unnamed member"
+      : "Account";
+
+    const isOwner = r.role === "owner";
+
+    return `
+      <div class="item">
+        <h3>${escapeHTML(name)}</h3>
+        <p>
+          ${isOwner
+            ? '<span class="owner-label">OWNER</span>'
+            : '<span class="admin-label">ADMINISTRATOR</span>'}
+        </p>
+        ${isOwner
+          ? '<p class="muted">The owner account is protected.</p>'
+          : `<button class="delete" onclick="removeAdmin('${r.user_id}')">
+               Remove Admin Access
+             </button>`}
+      </div>
+    `;
+  }).join("");
+}
+
+document.getElementById("promoteForm").addEventListener("submit", async e => {
+  e.preventDefault();
+
+  const userId = document.getElementById("promoteMemberSelect").value;
+
+  if (!userId) {
+    alert("Choose a member first.");
+    return;
+  }
+
+  const member = memberCache.find(m => m.id === userId);
+
+  const name = member
+    ? member.display_name ||
+      [member.first_name, member.last_name].filter(Boolean).join(" ") ||
+      "this member"
+    : "this member";
+
+  if (!confirm("Promote " + name + " to administrator?")) return;
+
+  const { data, error } = await db.rpc("promote_member_to_admin", {
+    target_user_id: userId
+  });
+
+  if (error) return showError(error);
+
+  showStatus(data || "Member promoted to administrator.");
+
+  await loadMembers();
+});
+
+async function removeAdmin(userId) {
+  if (userId === currentUser.id) {
+    alert("You cannot remove your own administrator access.");
+    return;
+  }
+
+  const member = memberCache.find(m => m.id === userId);
+
+  const name = member
+    ? member.display_name ||
+      [member.first_name, member.last_name].filter(Boolean).join(" ") ||
+      "this administrator"
+    : "this administrator";
+
+  if (!confirm("Remove administrator access from " + name + "?")) return;
+
+  const { data, error } = await db.rpc("remove_admin_access", {
+    target_user_id: userId
+  });
+
+  if (error) return showError(error);
+
+  showStatus(data || "Administrator access removed.");
+
+  await loadMembers();
+}
+
+// START DASHBOARD
 checkAdmin();
 </script>
 
 </body>
 </html>
-make the new code with this
