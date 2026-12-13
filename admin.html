@@ -40,7 +40,7 @@ button {
 }
 
 button:hover { background: #174c3b; }
-
+button:disabled { opacity: .6; cursor: wait; }
 button.delete { background: #b33b3b; }
 button.secondary { background: #65766c; }
 
@@ -55,6 +55,7 @@ main {
   padding: 12px;
   border-radius: 8px;
   margin-bottom: 18px;
+  overflow-wrap: anywhere;
 }
 
 .tabs {
@@ -104,7 +105,6 @@ textarea { min-height: 90px; }
 }
 
 .item h3 { margin-top: 0; }
-
 .item small { color: #63766a; }
 
 .photo {
@@ -128,7 +128,7 @@ textarea { min-height: 90px; }
 
 <header>
   <h1>Rio Grande Clean Up Squad — Admin</h1>
-  <button onclick="signOut()">Sign Out</button>
+  <button type="button" onclick="signOut()">Sign Out</button>
 </header>
 
 <main>
@@ -142,12 +142,14 @@ textarea { min-height: 90px; }
     <button data-panel="hours">Volunteer Hours</button>
   </div>
 
+  <!-- MEMBERS -->
   <section id="members" class="panel active">
     <h2>Member Management</h2>
     <p class="muted">Registered members and their account information.</p>
     <div id="membersList">Loading members...</div>
   </section>
 
+  <!-- CLEANUP EVENTS -->
   <section id="events" class="panel">
     <h2>Cleanup Events</h2>
 
@@ -163,13 +165,17 @@ textarea { min-height: 90px; }
     <div id="eventsList">Loading events...</div>
   </section>
 
+  <!-- ANNOUNCEMENTS -->
   <section id="announcements" class="panel">
     <h2>Announcements</h2>
 
     <form id="announcementForm">
       <input id="announcementTitle" placeholder="Announcement title" required>
       <textarea id="announcementContent" placeholder="Announcement message" required></textarea>
-      <label><input id="announcementPublished" type="checkbox" style="width:auto"> Publish immediately</label>
+      <label>
+        <input id="announcementPublished" type="checkbox" style="width:auto">
+        Publish immediately
+      </label>
       <button type="submit">Create Announcement</button>
     </form>
 
@@ -177,13 +183,15 @@ textarea { min-height: 90px; }
     <div id="announcementsList">Loading announcements...</div>
   </section>
 
+  <!-- PHOTOS -->
   <section id="photos" class="panel">
     <h2>Community Photos</h2>
 
     <form id="photoForm">
       <input id="photoTitle" placeholder="Photo title" required>
       <textarea id="photoDescription" placeholder="Photo description"></textarea>
-      <input id="photoFile" type="file" accept="image/png,image/jpeg,image/webp" required>
+      <input id="photoFile" type="file"
+        accept="image/png,image/jpeg,image/webp" required>
       <button type="submit">Upload Photo</button>
     </form>
 
@@ -191,16 +199,18 @@ textarea { min-height: 90px; }
     <div id="photosList">Loading photos...</div>
   </section>
 
+  <!-- VOLUNTEER HOURS -->
   <section id="hours" class="panel">
     <h2>Volunteer Hours</h2>
 
     <form id="hoursForm">
-      <label>Member</label>
+      <label for="hoursMember">Member</label>
       <select id="hoursMember" required>
         <option value="">Choose a member</option>
       </select>
 
-      <input id="hoursAmount" type="number" min="0.1" step="0.1" placeholder="Number of hours" required>
+      <input id="hoursAmount" type="number" min="0.1" step="0.1"
+        placeholder="Number of hours" required>
       <input id="hoursActivity" placeholder="Activity completed" required>
       <input id="hoursDate" type="date" required>
 
@@ -213,7 +223,10 @@ textarea { min-height: 90px; }
 </main>
 
 <script>
+/* SUPABASE CONNECTION */
 const SUPABASE_URL = "https://jckwlrkvdorykxmrgryi.supabase.co";
+
+/* This is the publishable key from your existing admin.html. */
 const SUPABASE_KEY = "sb_publishable_KbV70I9QMl95XKhVVOxqIA_tsxi5Y-v";
 
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
@@ -221,6 +234,7 @@ const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 let currentUser = null;
 let memberCache = [];
 
+/* HELPER FUNCTIONS */
 function escapeHTML(value) {
   return String(value ?? "").replace(/[&<>"']/g, char => ({
     "&": "&amp;",
@@ -240,21 +254,28 @@ function showError(error) {
   showStatus("Error: " + (error.message || "Something went wrong."));
 }
 
+/* TABS */
 document.querySelectorAll(".tabs button").forEach(button => {
   button.addEventListener("click", () => {
-    document.querySelectorAll(".tabs button").forEach(b => b.classList.remove("active"));
-    document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+    document.querySelectorAll(".tabs button")
+      .forEach(b => b.classList.remove("active"));
+
+    document.querySelectorAll(".panel")
+      .forEach(p => p.classList.remove("active"));
 
     button.classList.add("active");
-    document.getElementById(button.dataset.panel).classList.add("active");
+    document.getElementById(button.dataset.panel)
+      .classList.add("active");
   });
 });
 
+/* SIGN OUT */
 async function signOut() {
   await db.auth.signOut();
   window.location.href = "signin.html";
 }
 
+/* CHECK ADMIN ACCESS */
 async function checkAdmin() {
   const { data: { user }, error } = await db.auth.getUser();
 
@@ -281,7 +302,8 @@ async function checkAdmin() {
     return;
   }
 
-  showStatus("Signed in as " + user.email + " — Administrator access confirmed.");
+  showStatus("Signed in as " + user.email +
+    " — Administrator access confirmed.");
 
   await loadMembers();
   await loadEvents();
@@ -290,7 +312,7 @@ async function checkAdmin() {
   await loadHours();
 }
 
-// MEMBERS
+/* MEMBERS */
 async function loadMembers() {
   const container = document.getElementById("membersList");
   container.textContent = "Loading members...";
@@ -316,7 +338,9 @@ async function loadMembers() {
     return;
   }
 
-  const roleMap = Object.fromEntries((roles || []).map(r => [r.user_id, r.role]));
+  const roleMap = Object.fromEntries(
+    (roles || []).map(r => [r.user_id, r.role])
+  );
 
   document.getElementById("hoursMember").innerHTML =
     '<option value="">Choose a member</option>' +
@@ -343,19 +367,24 @@ async function loadMembers() {
         <h3>${escapeHTML(name)}</h3>
         <p>Role: ${escapeHTML(roleMap[m.id] || "member")}</p>
         <p>Bio: ${escapeHTML(m.bio || "No bio provided")}</p>
-        <small>Joined: ${m.created_at ? new Date(m.created_at).toLocaleDateString() : "Unknown"}</small>
-      </div>`;
+        <small>Joined: ${
+          m.created_at
+            ? new Date(m.created_at).toLocaleDateString()
+            : "Unknown"
+        }</small>
+      </div>
+    `;
   }).join("");
 }
 
-// CLEANUP EVENTS
+/* CLEANUP EVENTS */
 async function loadEvents() {
   const container = document.getElementById("eventsList");
   container.textContent = "Loading events...";
 
   const { data, error } = await db
     .from("cleanup_events")
-    .select("*")
+    .select("id, name, event_date, location, description")
     .order("event_date", { ascending: true });
 
   if (error) {
@@ -363,91 +392,159 @@ async function loadEvents() {
     return;
   }
 
-  if (!data.length) {
+  if (!data || data.length === 0) {
     container.textContent = "No cleanup events yet.";
     return;
   }
 
-  container.innerHTML = data.map(e => `
+  container.innerHTML = data.map(event => `
     <div class="item">
-      <h3>${escapeHTML(e.name)}</h3>
-      <p>${escapeHTML(e.description || "")}</p>
-      <p>Location: ${escapeHTML(e.location)}</p>
-      <small>${e.event_date ? new Date(e.event_date).toLocaleString() : ""}</small>
+      <h3>${escapeHTML(event.name)}</h3>
+      <p>${escapeHTML(event.description || "")}</p>
+      <p>Location: ${escapeHTML(event.location || "")}</p>
+      <small>${
+        event.event_date
+          ? escapeHTML(new Date(event.event_date).toLocaleString())
+          : "Date not set"
+      }</small>
       <br>
-      <button onclick="editEvent('${e.id}')">Edit</button>
-      <button class="delete" onclick="deleteEvent('${e.id}')">Delete</button>
+      <button type="button" onclick="editEvent('${event.id}')">Edit</button>
+      <button type="button" class="delete"
+        onclick="deleteEvent('${event.id}')">Delete</button>
     </div>
   `).join("");
 }
 
+/* CREATE EVENT */
 document.getElementById("eventForm").addEventListener("submit", async e => {
   e.preventDefault();
 
-  const { error } = await db.from("cleanup_events").insert({
-    name: document.getElementById("eventName").value,
-    event_date: new Date(document.getElementById("eventDate").value).toISOString(),
-    location: document.getElementById("eventLocation").value,
-    description: document.getElementById("eventDescription").value,
-    created_by: currentUser.id
-  });
+  if (!currentUser) {
+    showStatus("Please sign in again before creating an event.");
+    return;
+  }
 
-  if (error) return showError(error);
+  const name = document.getElementById("eventName").value.trim();
+  const dateInput = document.getElementById("eventDate").value;
+  const location = document.getElementById("eventLocation").value.trim();
+  const description = document.getElementById("eventDescription").value.trim();
 
-  e.target.reset();
-  showStatus("Cleanup event created.");
-  await loadEvents();
+  if (!name || !dateInput || !location) {
+    showStatus("Please enter an event name, date, and location.");
+    return;
+  }
+
+  const eventDate = new Date(dateInput);
+
+  if (Number.isNaN(eventDate.getTime())) {
+    showStatus("Please choose a valid event date and time.");
+    return;
+  }
+
+  const button = e.currentTarget.querySelector('button[type="submit"]');
+  button.disabled = true;
+  button.textContent = "Creating...";
+
+  try {
+    const { error } = await db.from("cleanup_events").insert({
+      name: name,
+      event_date: eventDate.toISOString(),
+      location: location,
+      description: description,
+      created_by: currentUser.id
+    });
+
+    if (error) {
+      showError(error);
+      return;
+    }
+
+    e.currentTarget.reset();
+    showStatus("Cleanup event created successfully.");
+    await loadEvents();
+
+  } catch (error) {
+    showError(error);
+  } finally {
+    button.disabled = false;
+    button.textContent = "Create Event";
+  }
 });
 
+/* EDIT EVENT */
 async function editEvent(id) {
-  const { data, error } = await db.from("cleanup_events")
-    .select("*").eq("id", id).single();
+  const { data, error } = await db
+    .from("cleanup_events")
+    .select("*")
+    .eq("id", id)
+    .single();
 
-  if (error) return showError(error);
+  if (error) {
+    showError(error);
+    return;
+  }
 
-  const name = prompt("Event name:", data.name);
+  const name = prompt("Event name:", data.name || "");
   if (name === null) return;
 
-  const location = prompt("Location:", data.location);
+  const location = prompt("Location:", data.location || "");
   if (location === null) return;
 
   const description = prompt("Description:", data.description || "");
   if (description === null) return;
 
-  const { error: updateError } = await db.from("cleanup_events")
-    .update({ name, location, description })
+  const { error: updateError } = await db
+    .from("cleanup_events")
+    .update({
+      name: name.trim(),
+      location: location.trim(),
+      description: description.trim()
+    })
     .eq("id", id);
 
-  if (updateError) return showError(updateError);
+  if (updateError) {
+    showError(updateError);
+    return;
+  }
 
   showStatus("Event updated.");
   await loadEvents();
 }
 
+/* DELETE EVENT */
 async function deleteEvent(id) {
   if (!confirm("Delete this cleanup event?")) return;
 
-  const { error } = await db.from("cleanup_events").delete().eq("id", id);
-  if (error) return showError(error);
+  const { error } = await db
+    .from("cleanup_events")
+    .delete()
+    .eq("id", id);
+
+  if (error) {
+    showError(error);
+    return;
+  }
 
   showStatus("Event deleted.");
   await loadEvents();
 }
 
-// ANNOUNCEMENTS
+/* ANNOUNCEMENTS */
 async function loadAnnouncements() {
   const container = document.getElementById("announcementsList");
   container.textContent = "Loading announcements...";
 
-  const { data, error } = await db.from("announcements")
-    .select("*").order("created_at", { ascending: false });
+  const { data, error } = await db
+    .from("announcements")
+    .select("*")
+    .order("created_at", { ascending: false });
 
   if (error) {
     container.textContent = "Could not load announcements: " + error.message;
     return;
   }
 
-  if (!data.length) {
+  if (!data || data.length === 0) {
     container.textContent = "No announcements yet.";
     return;
   }
@@ -461,43 +558,67 @@ async function loadAnnouncements() {
         ${a.published ? "Unpublish" : "Publish"}
       </button>
       <button onclick="editAnnouncement('${a.id}')">Edit</button>
-      <button class="delete" onclick="deleteAnnouncement('${a.id}')">Delete</button>
+      <button class="delete"
+        onclick="deleteAnnouncement('${a.id}')">Delete</button>
     </div>
   `).join("");
 }
 
-document.getElementById("announcementForm").addEventListener("submit", async e => {
-  e.preventDefault();
+/* CREATE ANNOUNCEMENT */
+document.getElementById("announcementForm")
+  .addEventListener("submit", async e => {
+    e.preventDefault();
 
-  const { error } = await db.from("announcements").insert({
-    title: document.getElementById("announcementTitle").value,
-    content: document.getElementById("announcementContent").value,
-    published: document.getElementById("announcementPublished").checked,
-    created_by: currentUser.id
+    if (!currentUser) {
+      showStatus("Please sign in again.");
+      return;
+    }
+
+    const { error } = await db.from("announcements").insert({
+      title: document.getElementById("announcementTitle").value.trim(),
+      content: document.getElementById("announcementContent").value.trim(),
+      published: document.getElementById("announcementPublished").checked,
+      created_by: currentUser.id
+    });
+
+    if (error) {
+      showError(error);
+      return;
+    }
+
+    e.target.reset();
+    showStatus("Announcement created.");
+    await loadAnnouncements();
   });
 
-  if (error) return showError(error);
-
-  e.target.reset();
-  showStatus("Announcement created.");
-  await loadAnnouncements();
-});
-
+/* PUBLISH OR UNPUBLISH */
 async function toggleAnnouncement(id, published) {
-  const { error } = await db.from("announcements")
-    .update({ published }).eq("id", id);
+  const { error } = await db
+    .from("announcements")
+    .update({ published })
+    .eq("id", id);
 
-  if (error) return showError(error);
+  if (error) {
+    showError(error);
+    return;
+  }
 
   showStatus("Announcement status updated.");
   await loadAnnouncements();
 }
 
+/* EDIT ANNOUNCEMENT */
 async function editAnnouncement(id) {
-  const { data, error } = await db.from("announcements")
-    .select("*").eq("id", id).single();
+  const { data, error } = await db
+    .from("announcements")
+    .select("*")
+    .eq("id", id)
+    .single();
 
-  if (error) return showError(error);
+  if (error) {
+    showError(error);
+    return;
+  }
 
   const title = prompt("Announcement title:", data.title);
   if (title === null) return;
@@ -505,39 +626,54 @@ async function editAnnouncement(id) {
   const content = prompt("Announcement content:", data.content);
   if (content === null) return;
 
-  const { error: updateError } = await db.from("announcements")
-    .update({ title, content }).eq("id", id);
+  const { error: updateError } = await db
+    .from("announcements")
+    .update({ title: title.trim(), content: content.trim() })
+    .eq("id", id);
 
-  if (updateError) return showError(updateError);
+  if (updateError) {
+    showError(updateError);
+    return;
+  }
 
   showStatus("Announcement updated.");
   await loadAnnouncements();
 }
 
+/* DELETE ANNOUNCEMENT */
 async function deleteAnnouncement(id) {
   if (!confirm("Delete this announcement?")) return;
 
-  const { error } = await db.from("announcements").delete().eq("id", id);
-  if (error) return showError(error);
+  const { error } = await db
+    .from("announcements")
+    .delete()
+    .eq("id", id);
+
+  if (error) {
+    showError(error);
+    return;
+  }
 
   showStatus("Announcement deleted.");
   await loadAnnouncements();
 }
 
-// PHOTOS
+/* COMMUNITY PHOTOS */
 async function loadPhotos() {
   const container = document.getElementById("photosList");
   container.textContent = "Loading photos...";
 
-  const { data, error } = await db.from("photos")
-    .select("*").order("created_at", { ascending: false });
+  const { data, error } = await db
+    .from("photos")
+    .select("*")
+    .order("created_at", { ascending: false });
 
   if (error) {
     container.textContent = "Could not load photos: " + error.message;
     return;
   }
 
-  if (!data.length) {
+  if (!data || data.length === 0) {
     container.textContent = "No community photos uploaded yet.";
     return;
   }
@@ -545,23 +681,43 @@ async function loadPhotos() {
   container.innerHTML = data.map(p => `
     <div class="item">
       <h3>${escapeHTML(p.title || "Community photo")}</h3>
-      <img class="photo" src="${escapeHTML(p.image_url)}" alt="${escapeHTML(p.title || "Community photo")}">
+      <img class="photo"
+        src="${escapeHTML(p.image_url)}"
+        alt="${escapeHTML(p.title || "Community photo")}">
       <p>${escapeHTML(p.description || "")}</p>
-      <button class="delete" onclick="deletePhoto('${p.id}', '${escapeHTML(p.image_url)}')">Delete Photo</button>
+      <button class="delete"
+        onclick="deletePhoto('${p.id}')">Delete Photo</button>
     </div>
   `).join("");
 }
 
+/* UPLOAD PHOTO */
 document.getElementById("photoForm").addEventListener("submit", async e => {
   e.preventDefault();
 
+  if (!currentUser) {
+    showStatus("Please sign in again.");
+    return;
+  }
+
   const file = document.getElementById("photoFile").files[0];
 
-  if (!file) return alert("Choose a photo first.");
-  if (file.size > 5 * 1024 * 1024) return alert("Photo must be 5 MB or smaller.");
+  if (!file) {
+    alert("Choose a photo first.");
+    return;
+  }
+
+  if (file.size > 5 * 1024 * 1024) {
+    alert("Photo must be 5 MB or smaller.");
+    return;
+  }
 
   const allowed = ["image/jpeg", "image/png", "image/webp"];
-  if (!allowed.includes(file.type)) return alert("Use a JPG, PNG, or WebP image.");
+
+  if (!allowed.includes(file.type)) {
+    alert("Use a JPG, PNG, or WebP image.");
+    return;
+  }
 
   const extension = file.name.split(".").pop().toLowerCase();
   const path = currentUser.id + "/" + Date.now() + "." + extension;
@@ -570,70 +726,106 @@ document.getElementById("photoForm").addEventListener("submit", async e => {
     .from("cleanup-photos")
     .upload(path, file);
 
-  if (uploadError) return showError(uploadError);
+  if (uploadError) {
+    showError(uploadError);
+    return;
+  }
 
   const { data: urlData } = db.storage
     .from("cleanup-photos")
     .getPublicUrl(path);
 
   const { error } = await db.from("photos").insert({
-    title: document.getElementById("photoTitle").value,
-    description: document.getElementById("photoDescription").value,
+    title: document.getElementById("photoTitle").value.trim(),
+    description: document.getElementById("photoDescription").value.trim(),
     image_url: urlData.publicUrl,
     uploaded_by: currentUser.id
   });
 
-  if (error) return showError(error);
+  if (error) {
+    showError(error);
+    return;
+  }
 
   e.target.reset();
   showStatus("Photo uploaded successfully.");
   await loadPhotos();
 });
 
-async function deletePhoto(id, imageUrl) {
+/* DELETE PHOTO */
+async function deletePhoto(id) {
   if (!confirm("Delete this photo?")) return;
 
-  const marker = "/storage/v1/object/public/cleanup-photos/";
-  const position = imageUrl.indexOf(marker);
+  const { data: photo, error: readError } = await db
+    .from("photos")
+    .select("image_url")
+    .eq("id", id)
+    .single();
 
-  if (position !== -1) {
-    const path = decodeURIComponent(imageUrl.substring(position + marker.length));
-
-    const { error: storageError } = await db.storage
-      .from("cleanup-photos").remove([path]);
-
-    if (storageError) return showError(storageError);
+  if (readError) {
+    showError(readError);
+    return;
   }
 
-  const { error } = await db.from("photos").delete().eq("id", id);
-  if (error) return showError(error);
+  const marker = "/storage/v1/object/public/cleanup-photos/";
+  const position = photo.image_url.indexOf(marker);
+
+  if (position !== -1) {
+    const path = decodeURIComponent(
+      photo.image_url.substring(position + marker.length)
+    );
+
+    const { error: storageError } = await db.storage
+      .from("cleanup-photos")
+      .remove([path]);
+
+    if (storageError) {
+      showError(storageError);
+      return;
+    }
+  }
+
+  const { error } = await db
+    .from("photos")
+    .delete()
+    .eq("id", id);
+
+  if (error) {
+    showError(error);
+    return;
+  }
 
   showStatus("Photo deleted.");
   await loadPhotos();
 }
 
-// VOLUNTEER HOURS
+/* VOLUNTEER HOURS */
 async function loadHours() {
   const container = document.getElementById("hoursList");
   container.textContent = "Loading volunteer hours...";
 
-  const { data, error } = await db.from("volunteer_hours")
-    .select("*").order("date", { ascending: false });
+  const { data, error } = await db
+    .from("volunteer_hours")
+    .select("*")
+    .order("date", { ascending: false });
 
   if (error) {
     container.textContent = "Could not load hours: " + error.message;
     return;
   }
 
-  if (!data.length) {
+  if (!data || data.length === 0) {
     container.textContent = "No volunteer hours recorded yet.";
     return;
   }
 
   container.innerHTML = data.map(h => {
     const member = memberCache.find(m => m.id === h.user_id);
+
     const name = member
-      ? member.display_name || [member.first_name, member.last_name].filter(Boolean).join(" ") || "Unnamed member"
+      ? member.display_name ||
+        [member.first_name, member.last_name].filter(Boolean).join(" ") ||
+        "Unnamed member"
       : "Unknown member";
 
     return `
@@ -643,45 +835,70 @@ async function loadHours() {
         <p>Activity: ${escapeHTML(h.activity || "Not specified")}</p>
         <small>Date: ${escapeHTML(h.date)}</small>
         <br>
-        <button class="delete" onclick="deleteHours('${h.id}')">Delete Record</button>
+        <button class="delete"
+          onclick="deleteHours('${h.id}')">Delete Record</button>
       </div>
     `;
   }).join("");
 }
 
+/* RECORD VOLUNTEER HOURS */
 document.getElementById("hoursForm").addEventListener("submit", async e => {
   e.preventDefault();
 
+  if (!currentUser) {
+    showStatus("Please sign in again.");
+    return;
+  }
+
   const userId = document.getElementById("hoursMember").value;
 
-  if (!userId) return alert("Choose a member.");
+  if (!userId) {
+    alert("Choose a member.");
+    return;
+  }
 
   const { error } = await db.from("volunteer_hours").insert({
     user_id: userId,
     hours: Number(document.getElementById("hoursAmount").value),
-    activity: document.getElementById("hoursActivity").value,
+    activity: document.getElementById("hoursActivity").value.trim(),
     date: document.getElementById("hoursDate").value,
     recorded_by: currentUser.id
   });
 
-  if (error) return showError(error);
+  if (error) {
+    showError(error);
+    return;
+  }
 
   e.target.reset();
   showStatus("Volunteer hours recorded.");
   await loadHours();
 });
 
+/* DELETE VOLUNTEER HOURS */
 async function deleteHours(id) {
   if (!confirm("Delete this volunteer hours record?")) return;
 
-  const { error } = await db.from("volunteer_hours").delete().eq("id", id);
-  if (error) return showError(error);
+  const { error } = await db
+    .from("volunteer_hours")
+    .delete()
+    .eq("id", id);
+
+  if (error) {
+    showError(error);
+    return;
+  }
 
   showStatus("Volunteer hours record deleted.");
   await loadHours();
 }
 
-checkAdmin();
+/* START DASHBOARD */
+checkAdmin().catch(error => {
+  console.error("Dashboard startup error:", error);
+  showStatus("Dashboard error: " + (error.message || "Please refresh and try again."));
+});
 </script>
 
 </body>
