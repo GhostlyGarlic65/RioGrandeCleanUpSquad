@@ -2,473 +2,359 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Admin Dashboard | Rio Grande Clean Up Squad</title>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Dashboard | Rio Grande Clean Up Squad</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-  <style>
-    * { box-sizing: border-box; }
+<style>
+* { box-sizing: border-box; }
 
-    body {
-      margin: 0;
-      font-family: Arial, sans-serif;
-      background: #eef5ef;
-      color: #203b2c;
-    }
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f1f6f3;
+  color: #173d30;
+}
 
-    header {
-      background: #26734b;
-      color: white;
-      padding: 24px;
-    }
+header {
+  background: #104b38;
+  color: white;
+  padding: 22px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
 
-    main {
-      max-width: 1000px;
-      margin: auto;
-      padding: 25px;
-    }
+header h1 { margin: 0; font-size: 23px; }
 
-    .top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
-    }
+button {
+  border: none;
+  border-radius: 7px;
+  padding: 11px 16px;
+  cursor: pointer;
+  font-weight: bold;
+}
 
-    .card {
-      background: white;
-      padding: 24px;
-      border-radius: 12px;
-      box-shadow: 0 4px 15px #0000000d;
-      margin-top: 22px;
-    }
+.logout {
+  background: white;
+  color: #104b38;
+}
 
-    input, textarea {
-      width: 100%;
-      padding: 13px;
-      margin: 8px 0 15px;
-      border: 1px solid #ccc;
-      border-radius: 8px;
-      font-size: 15px;
-      font-family: Arial, sans-serif;
-    }
+main {
+  max-width: 1100px;
+  margin: 30px auto;
+  padding: 0 18px;
+}
 
-    textarea {
-      min-height: 100px;
-      resize: vertical;
-    }
+.welcome {
+  margin-bottom: 25px;
+}
 
-    label {
-      font-weight: bold;
-    }
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 18px;
+}
 
-    button {
-      padding: 11px 18px;
-      border: 0;
-      border-radius: 8px;
-      background: #26734b;
-      color: white;
-      cursor: pointer;
-      font-size: 15px;
-      margin: 4px;
-    }
+.card {
+  background: white;
+  padding: 22px;
+  border-radius: 12px;
+  box-shadow: 0 3px 12px #00000010;
+}
 
-    button:hover {
-      background: #195d34;
-    }
+.card h2 {
+  margin-top: 0;
+  font-size: 19px;
+}
 
-    .delete {
-      background: #b83b3b;
-    }
+.card p { color: #60766b; }
 
-    .delete:hover {
-      background: #8f2525;
-    }
+.card button {
+  background: #267b62;
+  color: white;
+}
 
-    .edit {
-      background: #3979a8;
-    }
+section {
+  background: white;
+  padding: 22px;
+  margin-top: 25px;
+  border-radius: 12px;
+  box-shadow: 0 3px 12px #00000010;
+}
 
-    .event-item {
-      border: 1px solid #d8e5dc;
-      padding: 18px;
-      border-radius: 10px;
-      margin-top: 15px;
-    }
+.hidden { display: none; }
 
-    .event-item h3 {
-      margin-top: 0;
-      color: #26734b;
-    }
+input, textarea {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  margin: 10px 0;
+  border: 1px solid #ccd8d0;
+  border-radius: 7px;
+  font: inherit;
+}
 
-    .status {
-      margin-top: 15px;
-      font-weight: bold;
-    }
+textarea { min-height: 100px; }
 
-    [hidden] {
-      display: none !important;
-    }
+.primary {
+  background: #267b62;
+  color: white;
+}
 
-    a {
-      color: #26734b;
-    }
-  </style>
+.message {
+  margin-top: 12px;
+  color: #267b62;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 15px;
+}
+
+th, td {
+  padding: 12px;
+  text-align: left;
+  border-bottom: 1px solid #e3ebe5;
+}
+
+#status {
+  padding: 15px;
+  background: white;
+  border-radius: 8px;
+}
+</style>
 </head>
 
 <body>
 
 <header>
   <h1>Rio Grande Clean Up Squad</h1>
-  <p>Owner & Admin Dashboard</p>
+  <button class="logout" id="logoutButton">Sign Out</button>
 </header>
 
 <main>
 
-  <div class="top">
-    <div>
-      <h2>Welcome to the Dashboard</h2>
-      <p id="account">Checking your account...</p>
-      <p id="role"></p>
+<div class="welcome">
+  <h2>Admin Dashboard</h2>
+  <p id="adminWelcome">Checking administrator access...</p>
+</div>
+
+<div id="status">Loading dashboard...</div>
+
+<div id="dashboard" class="hidden">
+
+  <div class="grid">
+
+    <div class="card">
+      <h2>Members</h2>
+      <p>View registered squad members.</p>
+      <button onclick="showSection('membersSection')">Manage Members</button>
     </div>
 
-    <button id="logoutButton" hidden>Log Out</button>
+    <div class="card">
+      <h2>Cleanup Events</h2>
+      <p>Manage community cleanup events.</p>
+      <button onclick="showSection('eventsSection')">Manage Events</button>
+    </div>
+
+    <div class="card">
+      <h2>Announcements</h2>
+      <p>Share updates with members.</p>
+      <button onclick="showSection('announcementsSection')">Manage Announcements</button>
+    </div>
+
+    <div class="card">
+      <h2>Photos</h2>
+      <p>Manage community photos.</p>
+      <button onclick="showSection('photosSection')">Manage Photos</button>
+    </div>
+
+    <div class="card">
+      <h2>Volunteer Hours</h2>
+      <p>Track squad volunteer hours.</p>
+      <button onclick="showSection('hoursSection')">Manage Hours</button>
+    </div>
+
   </div>
 
-  <p id="status">Checking your permissions...</p>
-
-  <section id="dashboard" hidden>
-
-    <div class="card">
-      <h2>Cleanup Events Manager</h2>
-      <p>Create and manage upcoming squad cleanup events.</p>
-
-      <form id="eventForm">
-
-        <label for="eventTitle">Event Name</label>
-        <input
-          id="eventTitle"
-          type="text"
-          placeholder="Example: Rio Grande River Cleanup"
-          required
-        >
-
-        <label for="eventDate">Date and Time</label>
-        <input id="eventDate" type="datetime-local" required>
-
-        <label for="eventLocation">Location</label>
-        <input
-          id="eventLocation"
-          type="text"
-          placeholder="Example: Rio Grande Nature Center"
-          required
-        >
-
-        <label for="eventDescription">Description</label>
-        <textarea
-          id="eventDescription"
-          placeholder="Describe what volunteers will be doing..."
-        ></textarea>
-
-        <button id="saveButton" type="submit">
-          Publish Event
-        </button>
-
-        <button id="cancelEdit" type="button" hidden>
-          Cancel Edit
-        </button>
-
-      </form>
-
-      <p id="eventStatus" class="status"></p>
-    </div>
-
-    <div class="card">
-      <h2>Manage Existing Events</h2>
-      <div id="eventsList">Loading events...</div>
-    </div>
-
-    <div class="card">
-      <h2>Other Dashboard Features</h2>
-      <p>Member management, announcements, photos, and volunteer hours will be added here.</p>
-    </div>
-
-    <div class="card" id="ownerCard" hidden>
-      <h2>Owner Controls</h2>
-      <p>Admin management will be added here.</p>
-    </div>
-
+  <section id="membersSection" class="hidden">
+    <h2>Member Management</h2>
+    <p>Registered members will appear here once member-list access is configured.</p>
+    <div id="membersMessage"></div>
   </section>
 
-  <p><a href="index.html">Back to website</a></p>
+  <section id="eventsSection" class="hidden">
+    <h2>Cleanup Events</h2>
+    <p>Create a cleanup event for the squad.</p>
 
+    <form id="eventForm">
+      <input id="eventName" placeholder="Event name" required>
+      <input id="eventDate" type="datetime-local" required>
+      <input id="eventLocation" placeholder="Location" required>
+      <textarea id="eventDescription" placeholder="Event description"></textarea>
+      <button class="primary" type="submit">Create Event</button>
+    </form>
+
+    <p id="eventMessage" class="message"></p>
+    <div id="eventsList"></div>
+  </section>
+
+  <section id="announcementsSection" class="hidden">
+    <h2>Announcements</h2>
+    <p>Announcement management will be connected next.</p>
+  </section>
+
+  <section id="photosSection" class="hidden">
+    <h2>Community Photos</h2>
+    <p>Photo management will be connected next.</p>
+  </section>
+
+  <section id="hoursSection" class="hidden">
+    <h2>Volunteer Hours</h2>
+    <p>Volunteer hour tracking will be connected next.</p>
+  </section>
+
+</div>
 </main>
 
 <script>
-  const SUPABASE_URL =
-    "https://jckwlrkvdorykxmrgryi.supabase.co";
+const SUPABASE_URL = "https://jckwlrkvdorykxmrgryi.supabase.co";
+const SUPABASE_KEY = "sb_publishable_KbV70I9QMl95XKhVVOxqIA_tsxi5Y-v";
 
-  const SUPABASE_KEY =
-    "sb_publishable_KbV70I9QMl95XKhVVOxqIA_tsxi5Y-v";
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
 
-  const supabaseClient = window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_KEY
-  );
+const statusBox = document.getElementById("status");
+const dashboard = document.getElementById("dashboard");
 
-  let currentUser = null;
-  let editingEventId = null;
-
-  const eventForm = document.getElementById("eventForm");
-  const eventStatus = document.getElementById("eventStatus");
-  const eventsList = document.getElementById("eventsList");
-
-  async function checkAccess() {
-    const status = document.getElementById("status");
-
-    const { data: userData, error: userError } =
-      await supabaseClient.auth.getUser();
-
-    if (userError || !userData.user) {
-      window.location.href = "admin-login.html";
-      return;
-    }
-
-    currentUser = userData.user;
-
-    const { data: roleData, error: roleError } =
-      await supabaseClient
-        .from("user_roles")
-        .select("role")
-        .eq("user_id", currentUser.id)
-        .maybeSingle();
-
-    if (
-      roleError ||
-      !roleData ||
-      !["owner", "admin"].includes(roleData.role)
-    ) {
-      await supabaseClient.auth.signOut();
-      window.location.href = "admin-login.html";
-      return;
-    }
-
-    document.getElementById("account").textContent =
-      "Signed in as: " + currentUser.email;
-
-    document.getElementById("role").textContent =
-      "Your role: " + roleData.role.toUpperCase();
-
-    document.getElementById("dashboard").hidden = false;
-    document.getElementById("logoutButton").hidden = false;
-
-    if (roleData.role === "owner") {
-      document.getElementById("ownerCard").hidden = false;
-    }
-
-    status.textContent = "Your account has been verified.";
-
-    loadEvents();
-  }
-
-  async function loadEvents() {
-    eventsList.textContent = "Loading events...";
-
-    const { data, error } = await supabaseClient
-      .from("cleanup_events")
-      .select("*")
-      .order("starts_at", { ascending: true });
-
-    if (error) {
-      eventsList.textContent = "Could not load events: " + error.message;
-      return;
-    }
-
-    eventsList.innerHTML = "";
-
-    if (!data || data.length === 0) {
-      eventsList.textContent = "No events have been created yet.";
-      return;
-    }
-
-    data.forEach(event => {
-      const item = document.createElement("div");
-      item.className = "event-item";
-
-      const title = document.createElement("h3");
-      title.textContent = event.title;
-
-      const date = document.createElement("p");
-      date.textContent =
-        "Date: " + new Date(event.starts_at).toLocaleString();
-
-      const location = document.createElement("p");
-      location.textContent = "Location: " + event.location;
-
-      const description = document.createElement("p");
-      description.textContent =
-        event.description || "No description provided.";
-
-      const visibility = document.createElement("p");
-      visibility.textContent =
-        event.published ? "Published" : "Unpublished";
-
-      const editButton = document.createElement("button");
-      editButton.className = "edit";
-      editButton.textContent = "Edit";
-      editButton.addEventListener("click", () => editEvent(event));
-
-      const deleteButton = document.createElement("button");
-      deleteButton.className = "delete";
-      deleteButton.textContent = "Delete";
-      deleteButton.addEventListener("click", () => deleteEvent(event.id));
-
-      const publishButton = document.createElement("button");
-      publishButton.textContent =
-        event.published ? "Unpublish" : "Publish";
-      publishButton.addEventListener(
-        "click",
-        () => togglePublish(event)
-      );
-
-      item.append(
-        title,
-        date,
-        location,
-        description,
-        visibility,
-        editButton,
-        publishButton,
-        deleteButton
-      );
-
-      eventsList.appendChild(item);
-    });
-  }
-
-  eventForm.addEventListener("submit", async function(event) {
-    event.preventDefault();
-
-    eventStatus.textContent = "Saving event...";
-
-    const eventData = {
-      title: document.getElementById("eventTitle").value.trim(),
-      starts_at: new Date(
-        document.getElementById("eventDate").value
-      ).toISOString(),
-      location: document.getElementById("eventLocation").value.trim(),
-      description:
-        document.getElementById("eventDescription").value.trim(),
-      published: true
-    };
-
-    let result;
-
-    if (editingEventId) {
-      result = await supabaseClient
-        .from("cleanup_events")
-        .update(eventData)
-        .eq("id", editingEventId);
-    } else {
-      result = await supabaseClient
-        .from("cleanup_events")
-        .insert({
-          ...eventData,
-          created_by: currentUser.id
-        });
-    }
-
-    if (result.error) {
-      eventStatus.textContent =
-        "Error: " + result.error.message;
-      return;
-    }
-
-    eventStatus.textContent = "Event saved successfully!";
-
-    resetForm();
-    loadEvents();
+function showSection(sectionId) {
+  document.querySelectorAll("main section").forEach(section => {
+    section.classList.add("hidden");
   });
 
-  function editEvent(event) {
-    editingEventId = event.id;
+  document.getElementById(sectionId).classList.remove("hidden");
+}
 
-    document.getElementById("eventTitle").value = event.title;
+async function checkAdmin() {
+  const { data: { user }, error } = await supabaseClient.auth.getUser();
 
-    const localDate = new Date(event.starts_at);
-    const timezoneOffset = localDate.getTimezoneOffset() * 60000;
-
-    document.getElementById("eventDate").value =
-      new Date(localDate.getTime() - timezoneOffset)
-        .toISOString()
-        .slice(0, 16);
-
-    document.getElementById("eventLocation").value = event.location;
-
-    document.getElementById("eventDescription").value =
-      event.description || "";
-
-    document.getElementById("saveButton").textContent = "Save Changes";
-    document.getElementById("cancelEdit").hidden = false;
-
-    window.scrollTo({ top: 0, behavior: "smooth" });
+  if (error || !user) {
+    window.location.replace("admin-login.html");
+    return;
   }
 
-  async function deleteEvent(id) {
-    if (!confirm("Are you sure you want to delete this event?")) {
-      return;
-    }
+  const { data: roleData, error: roleError } = await supabaseClient
+    .from("user_roles")
+    .select("role")
+    .eq("user_id", user.id)
+    .maybeSingle();
 
-    const { error } = await supabaseClient
-      .from("cleanup_events")
-      .delete()
-      .eq("id", id);
-
-    if (error) {
-      eventStatus.textContent = "Error: " + error.message;
-      return;
-    }
-
-    eventStatus.textContent = "Event deleted.";
-    loadEvents();
+  if (roleError) {
+    statusBox.textContent = "Could not verify your admin role. Please check your Supabase role policies.";
+    return;
   }
 
-  async function togglePublish(event) {
-    const { error } = await supabaseClient
-      .from("cleanup_events")
-      .update({ published: !event.published })
-      .eq("id", event.id);
-
-    if (error) {
-      eventStatus.textContent = "Error: " + error.message;
-      return;
-    }
-
-    loadEvents();
+  if (!roleData || !["admin", "owner"].includes(roleData.role)) {
+    statusBox.textContent = "Access denied. You need an admin or owner account.";
+    return;
   }
 
-  function resetForm() {
-    editingEventId = null;
-    eventForm.reset();
+  document.getElementById("adminWelcome").textContent =
+    "Signed in as " + (user.email || "Administrator");
 
-    document.getElementById("saveButton").textContent =
-      "Publish Event";
+  statusBox.classList.add("hidden");
+  dashboard.classList.remove("hidden");
 
-    document.getElementById("cancelEdit").hidden = true;
+  loadEvents();
+}
+
+async function loadEvents() {
+  const { data, error } = await supabaseClient
+    .from("cleanup_events")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  const list = document.getElementById("eventsList");
+
+  if (error) {
+    list.textContent = "Unable to load events. Check your cleanup_events table permissions.";
+    return;
   }
 
-  document.getElementById("cancelEdit")
-    .addEventListener("click", resetForm);
+  if (!data || data.length === 0) {
+    list.textContent = "No cleanup events have been created yet.";
+    return;
+  }
 
-  document.getElementById("logoutButton")
-    .addEventListener("click", async () => {
-      await supabaseClient.auth.signOut();
-      window.location.href = "admin-login.html";
+  list.innerHTML = "";
+
+  data.forEach(event => {
+    const item = document.createElement("div");
+    item.className = "card";
+    item.style.marginTop = "12px";
+
+    const title = document.createElement("h3");
+    title.textContent = event.name || event.title || "Cleanup Event";
+
+    const details = document.createElement("p");
+    details.textContent =
+      (event.location || "Location not listed") + " • " +
+      (event.event_date || event.date || "Date not listed");
+
+    const description = document.createElement("p");
+    description.textContent = event.description || "";
+
+    item.append(title, details, description);
+    list.appendChild(item);
+  });
+}
+
+document.getElementById("eventForm").addEventListener("submit", async function(e) {
+  e.preventDefault();
+
+  const message = document.getElementById("eventMessage");
+  message.textContent = "Creating event...";
+
+  const { data: { user } } = await supabaseClient.auth.getUser();
+
+  if (!user) {
+    message.textContent = "Please sign in again.";
+    return;
+  }
+
+  const { error } = await supabaseClient
+    .from("cleanup_events")
+    .insert({
+      name: document.getElementById("eventName").value,
+      event_date: document.getElementById("eventDate").value,
+      location: document.getElementById("eventLocation").value,
+      description: document.getElementById("eventDescription").value,
+      created_by: user.id
     });
 
-  checkAccess();
+  if (error) {
+    message.textContent = "Could not create event: " + error.message;
+    return;
+  }
+
+  message.textContent = "Event created successfully!";
+  this.reset();
+  loadEvents();
+});
+
+document.getElementById("logoutButton").addEventListener("click", async () => {
+  await supabaseClient.auth.signOut();
+  window.location.replace("admin-login.html");
+});
+
+checkAdmin();
 </script>
 
 </body>
