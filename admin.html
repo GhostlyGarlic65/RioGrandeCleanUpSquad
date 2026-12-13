@@ -6,16 +6,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Admin Dashboard | Rio Grande Clean Up Squad</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 * { box-sizing: border-box; }
+
 body {
   margin: 0;
   font-family: Arial, sans-serif;
-  background: #f1f6f3;
+  background: #f2f6f3;
   color: #173d30;
 }
+
 header {
-  background: #104b38;
+  background: #174c3b;
   color: white;
   padding: 22px;
   display: flex;
@@ -24,210 +27,200 @@ header {
   flex-wrap: wrap;
   gap: 12px;
 }
-header h1 { margin: 0; font-size: 23px; }
+
+header h1 { margin: 0; font-size: 22px; }
+
 button {
+  background: #267451;
+  color: white;
   border: none;
   border-radius: 7px;
-  padding: 11px 16px;
+  padding: 10px 15px;
   cursor: pointer;
-  font-weight: bold;
+  margin: 3px;
 }
-.logout { background: white; color: #104b38; }
-main { max-width: 1100px; margin: 30px auto; padding: 0 18px; }
-.grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-  gap: 18px;
+
+button:hover { background: #174c3b; }
+
+button.delete { background: #b33b3b; }
+button.secondary { background: #65766c; }
+
+main {
+  max-width: 1150px;
+  margin: 25px auto;
+  padding: 0 18px;
 }
-.card, section {
+
+#status {
+  background: white;
+  padding: 12px;
+  border-radius: 8px;
+  margin-bottom: 18px;
+}
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.tabs button.active { background: #173d30; }
+
+.panel {
+  display: none;
   background: white;
   padding: 22px;
   border-radius: 12px;
-  box-shadow: 0 3px 12px #00000010;
+  box-shadow: 0 2px 10px #00000010;
 }
-.card h2 { margin-top: 0; font-size: 19px; }
-.card p { color: #60766b; }
-.card button, .primary {
-  background: #267b62;
-  color: white;
+
+.panel.active { display: block; }
+
+h2 { margin-top: 0; }
+
+form {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 25px;
+  max-width: 650px;
 }
-section { margin-top: 25px; }
-.hidden { display: none !important; }
+
 input, textarea, select {
-  display: block;
   width: 100%;
-  padding: 12px;
-  margin: 10px 0;
-  border: 1px solid #ccd8d0;
+  padding: 11px;
+  border: 1px solid #ccd8cf;
   border-radius: 7px;
   font: inherit;
 }
+
 textarea { min-height: 90px; }
-.message { margin-top: 12px; color: #267b62; }
+
 .item {
-  padding: 15px;
-  margin-top: 12px;
-  border: 1px solid #e3ebe5;
+  border: 1px solid #dce5df;
   border-radius: 9px;
+  padding: 15px;
+  margin: 12px 0;
+  overflow-wrap: anywhere;
 }
-.item button { margin: 5px 5px 0 0; }
-.danger { background: #a83232; color: white; }
-.secondary { background: #e5eee8; color: #173d30; }
-table {
-  width: 100%;
-  border-collapse: collapse;
-  margin-top: 15px;
-}
-th, td {
-  padding: 12px;
-  text-align: left;
-  border-bottom: 1px solid #e3ebe5;
-}
-.table-wrap { overflow-x: auto; }
+
+.item h3 { margin-top: 0; }
+
+.item small { color: #63766a; }
+
 .photo {
   width: 100%;
-  max-width: 240px;
-  height: 170px;
-  object-fit: cover;
+  max-width: 220px;
   border-radius: 8px;
+  display: block;
+  margin: 10px 0;
 }
-#status {
-  padding: 15px;
-  background: white;
-  border-radius: 8px;
+
+.muted { color: #65766c; }
+
+@media (max-width: 600px) {
+  header { align-items: flex-start; }
+  .panel { padding: 15px; }
 }
-.back { margin-bottom: 15px; }
 </style>
 </head>
+
 <body>
 
 <header>
-  <h1>Rio Grande Clean Up Squad</h1>
-  <button class="logout" id="logoutButton">Sign Out</button>
+  <h1>Rio Grande Clean Up Squad — Admin</h1>
+  <button onclick="signOut()">Sign Out</button>
 </header>
 
 <main>
-  <h2>Admin Dashboard</h2>
-  <p id="adminWelcome">Checking administrator access...</p>
-  <div id="status">Loading dashboard...</div>
+  <div id="status">Checking administrator access...</div>
 
-  <div id="dashboard" class="hidden">
-
-    <div class="grid">
-      <div class="card">
-        <h2>Members</h2>
-        <p>View registered squad members and roles.</p>
-        <button onclick="showSection('membersSection'); loadMembers()">Manage Members</button>
-      </div>
-
-      <div class="card">
-        <h2>Cleanup Events</h2>
-        <p>Create and manage cleanup events.</p>
-        <button onclick="showSection('eventsSection'); loadEvents()">Manage Events</button>
-      </div>
-
-      <div class="card">
-        <h2>Announcements</h2>
-        <p>Publish updates for the community.</p>
-        <button onclick="showSection('announcementsSection'); loadAnnouncements()">Manage Announcements</button>
-      </div>
-
-      <div class="card">
-        <h2>Photos</h2>
-        <p>Upload and manage cleanup photos.</p>
-        <button onclick="showSection('photosSection'); loadPhotos()">Manage Photos</button>
-      </div>
-
-      <div class="card">
-        <h2>Volunteer Hours</h2>
-        <p>Record and review volunteer hours.</p>
-        <button onclick="showSection('hoursSection'); loadHours()">Manage Hours</button>
-      </div>
-    </div>
-
-    <section id="membersSection" class="hidden">
-      <button class="secondary back" onclick="showHome()">← Dashboard</button>
-      <h2>Member Management</h2>
-      <p>Registered member profiles and roles.</p>
-      <div id="membersList">Loading members...</div>
-    </section>
-
-    <section id="eventsSection" class="hidden">
-      <button class="secondary back" onclick="showHome()">← Dashboard</button>
-      <h2>Cleanup Events</h2>
-      <form id="eventForm">
-        <input id="eventName" placeholder="Event name" required>
-        <input id="eventDate" type="datetime-local" required>
-        <input id="eventLocation" placeholder="Location" required>
-        <textarea id="eventDescription" placeholder="Description"></textarea>
-        <button class="primary" type="submit">Create Event</button>
-      </form>
-      <p id="eventMessage" class="message"></p>
-      <div id="eventsList"></div>
-    </section>
-
-    <section id="announcementsSection" class="hidden">
-      <button class="secondary back" onclick="showHome()">← Dashboard</button>
-      <h2>Announcements</h2>
-      <form id="announcementForm">
-        <input id="announcementTitle" placeholder="Announcement title" required>
-        <textarea id="announcementContent" placeholder="Announcement message" required></textarea>
-        <label>
-          <input id="announcementPublished" type="checkbox" style="display:inline;width:auto">
-          Publish immediately
-        </label>
-        <button class="primary" type="submit">Create Announcement</button>
-      </form>
-      <p id="announcementMessage" class="message"></p>
-      <div id="announcementsList"></div>
-    </section>
-
-    <section id="photosSection" class="hidden">
-      <button class="secondary back" onclick="showHome()">← Dashboard</button>
-      <h2>Community Photos</h2>
-      <form id="photoForm">
-        <input id="photoTitle" placeholder="Photo title" required>
-        <textarea id="photoDescription" placeholder="Photo description"></textarea>
-        <input id="photoFile" type="file" accept="image/jpeg,image/png,image/webp" required>
-        <button class="primary" type="submit">Upload Photo</button>
-      </form>
-      <p id="photoMessage" class="message"></p>
-      <div id="photosList"></div>
-    </section>
-
-    <section id="hoursSection" class="hidden">
-      <button class="secondary back" onclick="showHome()">← Dashboard</button>
-      <h2>Volunteer Hours</h2>
-      <form id="hoursForm">
-        <label for="hoursMember">Select member</label>
-        <select id="hoursMember" required>
-          <option value="">Choose a member</option>
-        </select>
-        <input id="hoursAmount" type="number" min="0.25" step="0.25" placeholder="Hours volunteered" required>
-        <input id="hoursDate" type="date" required>
-        <input id="hoursActivity" placeholder="Activity" required>
-        <button class="primary" type="submit">Record Hours</button>
-      </form>
-      <p id="hoursMessage" class="message"></p>
-      <div id="hoursList"></div>
-    </section>
-
+  <div class="tabs">
+    <button class="active" data-panel="members">Members</button>
+    <button data-panel="events">Cleanup Events</button>
+    <button data-panel="announcements">Announcements</button>
+    <button data-panel="photos">Community Photos</button>
+    <button data-panel="hours">Volunteer Hours</button>
   </div>
+
+  <section id="members" class="panel active">
+    <h2>Member Management</h2>
+    <p class="muted">Registered members and their account information.</p>
+    <div id="membersList">Loading members...</div>
+  </section>
+
+  <section id="events" class="panel">
+    <h2>Cleanup Events</h2>
+
+    <form id="eventForm">
+      <input id="eventName" placeholder="Event name" required>
+      <input id="eventDate" type="datetime-local" required>
+      <input id="eventLocation" placeholder="Location" required>
+      <textarea id="eventDescription" placeholder="Event description"></textarea>
+      <button type="submit">Create Event</button>
+    </form>
+
+    <h3>Existing Events</h3>
+    <div id="eventsList">Loading events...</div>
+  </section>
+
+  <section id="announcements" class="panel">
+    <h2>Announcements</h2>
+
+    <form id="announcementForm">
+      <input id="announcementTitle" placeholder="Announcement title" required>
+      <textarea id="announcementContent" placeholder="Announcement message" required></textarea>
+      <label><input id="announcementPublished" type="checkbox" style="width:auto"> Publish immediately</label>
+      <button type="submit">Create Announcement</button>
+    </form>
+
+    <h3>Existing Announcements</h3>
+    <div id="announcementsList">Loading announcements...</div>
+  </section>
+
+  <section id="photos" class="panel">
+    <h2>Community Photos</h2>
+
+    <form id="photoForm">
+      <input id="photoTitle" placeholder="Photo title" required>
+      <textarea id="photoDescription" placeholder="Photo description"></textarea>
+      <input id="photoFile" type="file" accept="image/png,image/jpeg,image/webp" required>
+      <button type="submit">Upload Photo</button>
+    </form>
+
+    <h3>Uploaded Photos</h3>
+    <div id="photosList">Loading photos...</div>
+  </section>
+
+  <section id="hours" class="panel">
+    <h2>Volunteer Hours</h2>
+
+    <form id="hoursForm">
+      <label>Member</label>
+      <select id="hoursMember" required>
+        <option value="">Choose a member</option>
+      </select>
+
+      <input id="hoursAmount" type="number" min="0.1" step="0.1" placeholder="Number of hours" required>
+      <input id="hoursActivity" placeholder="Activity completed" required>
+      <input id="hoursDate" type="date" required>
+
+      <button type="submit">Record Hours</button>
+    </form>
+
+    <h3>Recorded Volunteer Hours</h3>
+    <div id="hoursList">Loading hours...</div>
+  </section>
 </main>
 
 <script>
 const SUPABASE_URL = "https://jckwlrkvdorykxmrgryi.supabase.co";
 const SUPABASE_KEY = "sb_publishable_KbV70I9QMl95XKhVVOxqIA_tsxi5Y-v";
 
-const supabaseClient = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 let currentUser = null;
 let memberCache = [];
-
-const $ = id => document.getElementById(id);
 
 function escapeHTML(value) {
   return String(value ?? "").replace(/[&<>"']/g, char => ({
@@ -239,502 +232,458 @@ function escapeHTML(value) {
   })[char]);
 }
 
-function showSection(id) {
-  document.querySelectorAll("main section").forEach(section => {
-    section.classList.add("hidden");
-  });
-  $(id).classList.remove("hidden");
+function showStatus(message) {
+  document.getElementById("status").textContent = message;
 }
 
-function showHome() {
-  document.querySelectorAll("main section").forEach(section => {
-    section.classList.add("hidden");
+function showError(error) {
+  console.error(error);
+  showStatus("Error: " + (error.message || "Something went wrong."));
+}
+
+document.querySelectorAll(".tabs button").forEach(button => {
+  button.addEventListener("click", () => {
+    document.querySelectorAll(".tabs button").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+
+    button.classList.add("active");
+    document.getElementById(button.dataset.panel).classList.add("active");
   });
+});
+
+async function signOut() {
+  await db.auth.signOut();
+  window.location.href = "signin.html";
 }
 
 async function checkAdmin() {
-  const { data: { user }, error } = await supabaseClient.auth.getUser();
+  const { data: { user }, error } = await db.auth.getUser();
 
   if (error || !user) {
-    window.location.replace("admin-login.html");
+    window.location.href = "signin.html";
     return;
   }
 
   currentUser = user;
 
-  const { data: roleData, error: roleError } = await supabaseClient
+  const { data: role, error: roleError } = await db
     .from("user_roles")
     .select("role")
     .eq("user_id", user.id)
     .maybeSingle();
 
   if (roleError) {
-    $("status").textContent = "Could not verify admin access: " + roleError.message;
+    showError(roleError);
     return;
   }
 
-  if (!roleData || !["admin", "owner"].includes(roleData.role)) {
-    $("status").textContent = "Access denied. Admin or owner access is required.";
+  if (!role || !["admin", "owner"].includes(role.role)) {
+    showStatus("Access denied. Administrator permission is required.");
     return;
   }
 
-  $("adminWelcome").textContent = "Signed in as " + (user.email || "Administrator");
-  $("status").classList.add("hidden");
-  $("dashboard").classList.remove("hidden");
+  showStatus("Signed in as " + user.email + " — Administrator access confirmed.");
 
-  loadMembers();
+  await loadMembers();
+  await loadEvents();
+  await loadAnnouncements();
+  await loadPhotos();
+  await loadHours();
 }
 
+// MEMBERS
 async function loadMembers() {
-  const list = $("membersList");
-  list.textContent = "Loading members...";
+  const container = document.getElementById("membersList");
+  container.textContent = "Loading members...";
 
-  const [profilesResult, rolesResult] = await Promise.all([
-    supabaseClient.from("profiles")
-      .select("id, first_name, last_name, display_name, bio, created_at")
-      .order("created_at", { ascending: false }),
-    supabaseClient.from("user_roles")
-      .select("user_id, role")
-  ]);
-
-  if (profilesResult.error || rolesResult.error) {
-    list.textContent = "Could not load members: " +
-      (profilesResult.error?.message || rolesResult.error?.message);
-    return;
-  }
-
-  const roles = new Map(
-    (rolesResult.data || []).map(item => [item.user_id, item.role])
-  );
-
-  memberCache = profilesResult.data || [];
-
-  if (!memberCache.length) {
-    list.textContent = "No member profiles found.";
-    return;
-  }
-
-  list.innerHTML = `
-    <div class="table-wrap">
-    <table>
-      <thead><tr><th>Name</th><th>Role</th><th>Joined</th></tr></thead>
-      <tbody>
-        ${memberCache.map(member => {
-          const name = member.display_name ||
-            [member.first_name, member.last_name].filter(Boolean).join(" ") ||
-            "Unnamed member";
-          return `<tr>
-            <td>${escapeHTML(name)}</td>
-            <td>${escapeHTML(roles.get(member.id) || "member")}</td>
-            <td>${member.created_at ? escapeHTML(new Date(member.created_at).toLocaleDateString()) : "—"}</td>
-          </tr>`;
-        }).join("")}
-      </tbody>
-    </table>
-    </div>`;
-
-  const select = $("hoursMember");
-  select.innerHTML = '<option value="">Choose a member</option>' +
-    memberCache.map(member => {
-      const name = member.display_name ||
-        [member.first_name, member.last_name].filter(Boolean).join(" ") ||
-        "Unnamed member";
-      return `<option value="${escapeHTML(member.id)}">${escapeHTML(name)}</option>`;
-    }).join("");
-}
-
-async function loadEvents() {
-  const list = $("eventsList");
-  list.textContent = "Loading events...";
-
-  const { data, error } = await supabaseClient
-    .from("cleanup_events")
-    .select("*")
+  const { data, error } = await db
+    .from("profiles")
+    .select("id, first_name, last_name, display_name, bio, created_at")
     .order("created_at", { ascending: false });
 
   if (error) {
-    list.textContent = "Could not load events: " + error.message;
+    container.textContent = "Could not load members: " + error.message;
+    return;
+  }
+
+  memberCache = data || [];
+
+  const { data: roles, error: roleError } = await db
+    .from("user_roles")
+    .select("user_id, role");
+
+  if (roleError) {
+    container.textContent = "Could not load member roles: " + roleError.message;
+    return;
+  }
+
+  const roleMap = Object.fromEntries((roles || []).map(r => [r.user_id, r.role]));
+
+  document.getElementById("hoursMember").innerHTML =
+    '<option value="">Choose a member</option>' +
+    memberCache.map(m => {
+      const name = m.display_name ||
+        [m.first_name, m.last_name].filter(Boolean).join(" ") ||
+        "Unnamed member";
+
+      return `<option value="${escapeHTML(m.id)}">${escapeHTML(name)}</option>`;
+    }).join("");
+
+  if (!memberCache.length) {
+    container.textContent = "No member profiles found yet.";
+    return;
+  }
+
+  container.innerHTML = memberCache.map(m => {
+    const name = m.display_name ||
+      [m.first_name, m.last_name].filter(Boolean).join(" ") ||
+      "Unnamed member";
+
+    return `
+      <div class="item">
+        <h3>${escapeHTML(name)}</h3>
+        <p>Role: ${escapeHTML(roleMap[m.id] || "member")}</p>
+        <p>Bio: ${escapeHTML(m.bio || "No bio provided")}</p>
+        <small>Joined: ${m.created_at ? new Date(m.created_at).toLocaleDateString() : "Unknown"}</small>
+      </div>`;
+  }).join("");
+}
+
+// CLEANUP EVENTS
+async function loadEvents() {
+  const container = document.getElementById("eventsList");
+  container.textContent = "Loading events...";
+
+  const { data, error } = await db
+    .from("cleanup_events")
+    .select("*")
+    .order("event_date", { ascending: true });
+
+  if (error) {
+    container.textContent = "Could not load events: " + error.message;
     return;
   }
 
   if (!data.length) {
-    list.textContent = "No cleanup events yet.";
+    container.textContent = "No cleanup events yet.";
     return;
   }
 
-  list.innerHTML = "";
-
-  data.forEach(event => {
-    const item = document.createElement("div");
-    item.className = "item";
-
-    const title = document.createElement("h3");
-    title.textContent = event.name || "Cleanup Event";
-
-    const details = document.createElement("p");
-    details.textContent =
-      (event.location || "No location") + " • " +
-      (event.event_date ? new Date(event.event_date).toLocaleString() : "No date");
-
-    const description = document.createElement("p");
-    description.textContent = event.description || "";
-
-    const edit = document.createElement("button");
-    edit.className = "secondary";
-    edit.textContent = "Edit";
-    edit.onclick = () => editEvent(event);
-
-    const remove = document.createElement("button");
-    remove.className = "danger";
-    remove.textContent = "Delete";
-    remove.onclick = () => deleteEvent(event.id);
-
-    item.append(title, details, description, edit, remove);
-    list.appendChild(item);
-  });
+  container.innerHTML = data.map(e => `
+    <div class="item">
+      <h3>${escapeHTML(e.name)}</h3>
+      <p>${escapeHTML(e.description || "")}</p>
+      <p>Location: ${escapeHTML(e.location)}</p>
+      <small>${e.event_date ? new Date(e.event_date).toLocaleString() : ""}</small>
+      <br>
+      <button onclick="editEvent('${e.id}')">Edit</button>
+      <button class="delete" onclick="deleteEvent('${e.id}')">Delete</button>
+    </div>
+  `).join("");
 }
 
-async function editEvent(event) {
-  const name = prompt("Event name:", event.name || "");
+document.getElementById("eventForm").addEventListener("submit", async e => {
+  e.preventDefault();
+
+  const { error } = await db.from("cleanup_events").insert({
+    name: document.getElementById("eventName").value,
+    event_date: new Date(document.getElementById("eventDate").value).toISOString(),
+    location: document.getElementById("eventLocation").value,
+    description: document.getElementById("eventDescription").value,
+    created_by: currentUser.id
+  });
+
+  if (error) return showError(error);
+
+  e.target.reset();
+  showStatus("Cleanup event created.");
+  await loadEvents();
+});
+
+async function editEvent(id) {
+  const { data, error } = await db.from("cleanup_events")
+    .select("*").eq("id", id).single();
+
+  if (error) return showError(error);
+
+  const name = prompt("Event name:", data.name);
   if (name === null) return;
 
-  const location = prompt("Event location:", event.location || "");
+  const location = prompt("Location:", data.location);
   if (location === null) return;
 
-  const description = prompt("Event description:", event.description || "");
+  const description = prompt("Description:", data.description || "");
   if (description === null) return;
 
-  const date = prompt("Event date and time (ISO format):", event.event_date || "");
-  if (date === null) return;
+  const { error: updateError } = await db.from("cleanup_events")
+    .update({ name, location, description })
+    .eq("id", id);
 
-  const { error } = await supabaseClient.from("cleanup_events")
-    .update({ name, location, description, event_date: date })
-    .eq("id", event.id);
+  if (updateError) return showError(updateError);
 
-  if (error) alert("Could not update event: " + error.message);
-  else loadEvents();
+  showStatus("Event updated.");
+  await loadEvents();
 }
 
 async function deleteEvent(id) {
   if (!confirm("Delete this cleanup event?")) return;
 
-  const { error } = await supabaseClient.from("cleanup_events")
-    .delete().eq("id", id);
+  const { error } = await db.from("cleanup_events").delete().eq("id", id);
+  if (error) return showError(error);
 
-  if (error) alert("Could not delete event: " + error.message);
-  else loadEvents();
+  showStatus("Event deleted.");
+  await loadEvents();
 }
 
-$("eventForm").addEventListener("submit", async event => {
-  event.preventDefault();
-  $("eventMessage").textContent = "Creating event...";
-
-  const { error } = await supabaseClient.from("cleanup_events").insert({
-    name: $("eventName").value,
-    event_date: new Date($("eventDate").value).toISOString(),
-    location: $("eventLocation").value,
-    description: $("eventDescription").value,
-    created_by: currentUser.id
-  });
-
-  if (error) {
-    $("eventMessage").textContent = "Could not create event: " + error.message;
-    return;
-  }
-
-  $("eventMessage").textContent = "Event created!";
-  event.target.reset();
-  loadEvents();
-});
-
+// ANNOUNCEMENTS
 async function loadAnnouncements() {
-  const list = $("announcementsList");
-  list.textContent = "Loading announcements...";
+  const container = document.getElementById("announcementsList");
+  container.textContent = "Loading announcements...";
 
-  const { data, error } = await supabaseClient
-    .from("announcements").select("*")
-    .order("created_at", { ascending: false });
+  const { data, error } = await db.from("announcements")
+    .select("*").order("created_at", { ascending: false });
 
   if (error) {
-    list.textContent = "Could not load announcements: " + error.message;
+    container.textContent = "Could not load announcements: " + error.message;
     return;
   }
 
   if (!data.length) {
-    list.textContent = "No announcements yet.";
+    container.textContent = "No announcements yet.";
     return;
   }
 
-  list.innerHTML = "";
-
-  data.forEach(announcement => {
-    const item = document.createElement("div");
-    item.className = "item";
-
-    const title = document.createElement("h3");
-    title.textContent = announcement.title;
-
-    const content = document.createElement("p");
-    content.textContent = announcement.content;
-
-    const status = document.createElement("p");
-    status.textContent = announcement.published ? "Published" : "Draft";
-
-    const toggle = document.createElement("button");
-    toggle.className = "secondary";
-    toggle.textContent = announcement.published ? "Unpublish" : "Publish";
-    toggle.onclick = () => toggleAnnouncement(announcement);
-
-    const edit = document.createElement("button");
-    edit.className = "secondary";
-    edit.textContent = "Edit";
-    edit.onclick = () => editAnnouncement(announcement);
-
-    const remove = document.createElement("button");
-    remove.className = "danger";
-    remove.textContent = "Delete";
-    remove.onclick = () => deleteAnnouncement(announcement.id);
-
-    item.append(title, content, status, toggle, edit, remove);
-    list.appendChild(item);
-  });
+  container.innerHTML = data.map(a => `
+    <div class="item">
+      <h3>${escapeHTML(a.title)}</h3>
+      <p>${escapeHTML(a.content)}</p>
+      <p>Status: ${a.published ? "Published" : "Draft"}</p>
+      <button onclick="toggleAnnouncement('${a.id}', ${!a.published})">
+        ${a.published ? "Unpublish" : "Publish"}
+      </button>
+      <button onclick="editAnnouncement('${a.id}')">Edit</button>
+      <button class="delete" onclick="deleteAnnouncement('${a.id}')">Delete</button>
+    </div>
+  `).join("");
 }
 
-$("announcementForm").addEventListener("submit", async event => {
-  event.preventDefault();
-  $("announcementMessage").textContent = "Saving announcement...";
+document.getElementById("announcementForm").addEventListener("submit", async e => {
+  e.preventDefault();
 
-  const { error } = await supabaseClient.from("announcements").insert({
-    title: $("announcementTitle").value,
-    content: $("announcementContent").value,
-    published: $("announcementPublished").checked,
+  const { error } = await db.from("announcements").insert({
+    title: document.getElementById("announcementTitle").value,
+    content: document.getElementById("announcementContent").value,
+    published: document.getElementById("announcementPublished").checked,
     created_by: currentUser.id
   });
 
-  if (error) {
-    $("announcementMessage").textContent = "Could not save: " + error.message;
-    return;
-  }
+  if (error) return showError(error);
 
-  $("announcementMessage").textContent = "Announcement saved!";
-  event.target.reset();
-  loadAnnouncements();
+  e.target.reset();
+  showStatus("Announcement created.");
+  await loadAnnouncements();
 });
 
-async function toggleAnnouncement(item) {
-  const { error } = await supabaseClient.from("announcements")
-    .update({ published: !item.published }).eq("id", item.id);
+async function toggleAnnouncement(id, published) {
+  const { error } = await db.from("announcements")
+    .update({ published }).eq("id", id);
 
-  if (error) alert("Could not update: " + error.message);
-  else loadAnnouncements();
+  if (error) return showError(error);
+
+  showStatus("Announcement status updated.");
+  await loadAnnouncements();
 }
 
-async function editAnnouncement(item) {
-  const title = prompt("Announcement title:", item.title);
+async function editAnnouncement(id) {
+  const { data, error } = await db.from("announcements")
+    .select("*").eq("id", id).single();
+
+  if (error) return showError(error);
+
+  const title = prompt("Announcement title:", data.title);
   if (title === null) return;
 
-  const content = prompt("Announcement message:", item.content);
+  const content = prompt("Announcement content:", data.content);
   if (content === null) return;
 
-  const { error } = await supabaseClient.from("announcements")
-    .update({ title, content }).eq("id", item.id);
+  const { error: updateError } = await db.from("announcements")
+    .update({ title, content }).eq("id", id);
 
-  if (error) alert("Could not edit: " + error.message);
-  else loadAnnouncements();
+  if (updateError) return showError(updateError);
+
+  showStatus("Announcement updated.");
+  await loadAnnouncements();
 }
 
 async function deleteAnnouncement(id) {
   if (!confirm("Delete this announcement?")) return;
 
-  const { error } = await supabaseClient.from("announcements")
-    .delete().eq("id", id);
+  const { error } = await db.from("announcements").delete().eq("id", id);
+  if (error) return showError(error);
 
-  if (error) alert("Could not delete: " + error.message);
-  else loadAnnouncements();
+  showStatus("Announcement deleted.");
+  await loadAnnouncements();
 }
 
+// PHOTOS
 async function loadPhotos() {
-  const list = $("photosList");
-  list.textContent = "Loading photos...";
+  const container = document.getElementById("photosList");
+  container.textContent = "Loading photos...";
 
-  const { data, error } = await supabaseClient.from("photos")
+  const { data, error } = await db.from("photos")
     .select("*").order("created_at", { ascending: false });
 
   if (error) {
-    list.textContent = "Could not load photos: " + error.message;
+    container.textContent = "Could not load photos: " + error.message;
     return;
   }
 
   if (!data.length) {
-    list.textContent = "No photos uploaded yet.";
+    container.textContent = "No community photos uploaded yet.";
     return;
   }
 
-  list.innerHTML = "";
-
-  data.forEach(photo => {
-    const item = document.createElement("div");
-    item.className = "item";
-
-    const image = document.createElement("img");
-    image.className = "photo";
-    image.src = photo.image_url;
-    image.alt = photo.title || "Cleanup photo";
-
-    const title = document.createElement("h3");
-    title.textContent = photo.title || "Cleanup photo";
-
-    const description = document.createElement("p");
-    description.textContent = photo.description || "";
-
-    const remove = document.createElement("button");
-    remove.className = "danger";
-    remove.textContent = "Delete Photo";
-    remove.onclick = () => deletePhoto(photo);
-
-    item.append(image, title, description, remove);
-    list.appendChild(item);
-  });
+  container.innerHTML = data.map(p => `
+    <div class="item">
+      <h3>${escapeHTML(p.title || "Community photo")}</h3>
+      <img class="photo" src="${escapeHTML(p.image_url)}" alt="${escapeHTML(p.title || "Community photo")}">
+      <p>${escapeHTML(p.description || "")}</p>
+      <button class="delete" onclick="deletePhoto('${p.id}', '${escapeHTML(p.image_url)}')">Delete Photo</button>
+    </div>
+  `).join("");
 }
 
-$("photoForm").addEventListener("submit", async event => {
-  event.preventDefault();
-  const file = $("photoFile").files[0];
+document.getElementById("photoForm").addEventListener("submit", async e => {
+  e.preventDefault();
 
-  if (!file) return;
+  const file = document.getElementById("photoFile").files[0];
 
-  if (file.size > 5 * 1024 * 1024) {
-    $("photoMessage").textContent = "Please choose an image smaller than 5 MB.";
-    return;
-  }
+  if (!file) return alert("Choose a photo first.");
+  if (file.size > 5 * 1024 * 1024) return alert("Photo must be 5 MB or smaller.");
 
-  $("photoMessage").textContent = "Uploading photo...";
+  const allowed = ["image/jpeg", "image/png", "image/webp"];
+  if (!allowed.includes(file.type)) return alert("Use a JPG, PNG, or WebP image.");
 
   const extension = file.name.split(".").pop().toLowerCase();
   const path = currentUser.id + "/" + Date.now() + "." + extension;
 
-  const { error: uploadError } = await supabaseClient.storage
+  const { error: uploadError } = await db.storage
     .from("cleanup-photos")
-    .upload(path, file, { upsert: false });
+    .upload(path, file);
 
-  if (uploadError) {
-    $("photoMessage").textContent = "Upload failed: " + uploadError.message;
-    return;
-  }
+  if (uploadError) return showError(uploadError);
 
-  const { data: urlData } = supabaseClient.storage
-    .from("cleanup-photos").getPublicUrl(path);
+  const { data: urlData } = db.storage
+    .from("cleanup-photos")
+    .getPublicUrl(path);
 
-  const { error: insertError } = await supabaseClient.from("photos").insert({
-    title: $("photoTitle").value,
-    description: $("photoDescription").value,
+  const { error } = await db.from("photos").insert({
+    title: document.getElementById("photoTitle").value,
+    description: document.getElementById("photoDescription").value,
     image_url: urlData.publicUrl,
     uploaded_by: currentUser.id
   });
 
-  if (insertError) {
-    $("photoMessage").textContent =
-      "The image uploaded, but its photo record could not be saved: " +
-      insertError.message;
-    return;
-  }
+  if (error) return showError(error);
 
-  $("photoMessage").textContent = "Photo uploaded successfully!";
-  event.target.reset();
-  loadPhotos();
+  e.target.reset();
+  showStatus("Photo uploaded successfully.");
+  await loadPhotos();
 });
 
-async function deletePhoto(photo) {
+async function deletePhoto(id, imageUrl) {
   if (!confirm("Delete this photo?")) return;
 
-  const prefix = "/storage/v1/object/public/cleanup-photos/";
-  const path = photo.image_url.split(prefix)[1];
+  const marker = "/storage/v1/object/public/cleanup-photos/";
+  const position = imageUrl.indexOf(marker);
 
-  if (path) {
-    const { error: storageError } = await supabaseClient.storage
-      .from("cleanup-photos").remove([decodeURIComponent(path)]);
+  if (position !== -1) {
+    const path = decodeURIComponent(imageUrl.substring(position + marker.length));
 
-    if (storageError) {
-      alert("Could not remove image file: " + storageError.message);
-      return;
-    }
+    const { error: storageError } = await db.storage
+      .from("cleanup-photos").remove([path]);
+
+    if (storageError) return showError(storageError);
   }
 
-  const { error } = await supabaseClient.from("photos")
-    .delete().eq("id", photo.id);
+  const { error } = await db.from("photos").delete().eq("id", id);
+  if (error) return showError(error);
 
-  if (error) alert("Could not delete photo record: " + error.message);
-  else loadPhotos();
+  showStatus("Photo deleted.");
+  await loadPhotos();
 }
 
+// VOLUNTEER HOURS
 async function loadHours() {
-  const list = $("hoursList");
-  list.textContent = "Loading volunteer hours...";
+  const container = document.getElementById("hoursList");
+  container.textContent = "Loading volunteer hours...";
 
-  const { data, error } = await supabaseClient.from("volunteer_hours")
+  const { data, error } = await db.from("volunteer_hours")
     .select("*").order("date", { ascending: false });
 
   if (error) {
-    list.textContent = "Could not load hours: " + error.message;
+    container.textContent = "Could not load hours: " + error.message;
     return;
   }
 
   if (!data.length) {
-    list.textContent = "No volunteer hours recorded yet.";
+    container.textContent = "No volunteer hours recorded yet.";
     return;
   }
 
-  const names = new Map(memberCache.map(member => [
-    member.id,
-    member.display_name ||
-      [member.first_name, member.last_name].filter(Boolean).join(" ") ||
-      "Unnamed member"
-  ]));
+  container.innerHTML = data.map(h => {
+    const member = memberCache.find(m => m.id === h.user_id);
+    const name = member
+      ? member.display_name || [member.first_name, member.last_name].filter(Boolean).join(" ") || "Unnamed member"
+      : "Unknown member";
 
-  list.innerHTML = `
-    <div class="table-wrap">
-    <table>
-      <thead><tr><th>Member</th><th>Hours</th><th>Activity</th><th>Date</th></tr></thead>
-      <tbody>
-        ${data.map(item => `<tr>
-          <td>${escapeHTML(names.get(item.user_id) || "Member")}</td>
-          <td>${escapeHTML(item.hours)}</td>
-          <td>${escapeHTML(item.activity)}</td>
-          <td>${escapeHTML(item.date)}</td>
-        </tr>`).join("")}
-      </tbody>
-    </table>
-    </div>`;
+    return `
+      <div class="item">
+        <h3>${escapeHTML(name)}</h3>
+        <p>Hours: ${escapeHTML(h.hours)}</p>
+        <p>Activity: ${escapeHTML(h.activity || "Not specified")}</p>
+        <small>Date: ${escapeHTML(h.date)}</small>
+        <br>
+        <button class="delete" onclick="deleteHours('${h.id}')">Delete Record</button>
+      </div>
+    `;
+  }).join("");
 }
 
-$("hoursForm").addEventListener("submit", async event => {
-  event.preventDefault();
-  $("hoursMessage").textContent = "Recording hours...";
+document.getElementById("hoursForm").addEventListener("submit", async e => {
+  e.preventDefault();
 
-  const { error } = await supabaseClient.from("volunteer_hours").insert({
-    user_id: $("hoursMember").value,
-    hours: Number($("hoursAmount").value),
-    activity: $("hoursActivity").value,
-    date: $("hoursDate").value,
+  const userId = document.getElementById("hoursMember").value;
+
+  if (!userId) return alert("Choose a member.");
+
+  const { error } = await db.from("volunteer_hours").insert({
+    user_id: userId,
+    hours: Number(document.getElementById("hoursAmount").value),
+    activity: document.getElementById("hoursActivity").value,
+    date: document.getElementById("hoursDate").value,
     recorded_by: currentUser.id
   });
 
-  if (error) {
-    $("hoursMessage").textContent = "Could not record hours: " + error.message;
-    return;
-  }
+  if (error) return showError(error);
 
-  $("hoursMessage").textContent = "Volunteer hours recorded!";
-  event.target.reset();
-  loadHours();
+  e.target.reset();
+  showStatus("Volunteer hours recorded.");
+  await loadHours();
 });
 
-$("logoutButton").addEventListener("click", async () => {
-  await supabaseClient.auth.signOut();
-  window.location.replace("admin-login.html");
-});
+async function deleteHours(id) {
+  if (!confirm("Delete this volunteer hours record?")) return;
+
+  const { error } = await db.from("volunteer_hours").delete().eq("id", id);
+  if (error) return showError(error);
+
+  showStatus("Volunteer hours record deleted.");
+  await loadHours();
+}
 
 checkAdmin();
 </script>
+
 </body>
 </html>
