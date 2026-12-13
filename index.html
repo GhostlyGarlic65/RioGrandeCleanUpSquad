@@ -140,6 +140,7 @@ h2 { font-size: 30px; }
   padding: 25px;
   border-radius: 14px;
   box-shadow: 0 2px 8px #0000000c;
+  overflow-wrap: anywhere;
 }
 
 .card img {
@@ -286,10 +287,13 @@ Rio Grande Clean Up Squad does group and individual clean ups in the Albuquerque
 <script>
 const SUPABASE_URL = "https://jckwlrkvdorykxmrgryi.supabase.co";
 
-// Existing public publishable key
+// Your existing public publishable key
 const SUPABASE_KEY = "sb_publishable_KbV70I9QMl95XKhVVOxqIA_tsxi5Y-v";
 
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
 
 const signedOutLinks = document.getElementById("signedOutLinks");
 const memberArea = document.getElementById("memberArea");
@@ -307,6 +311,7 @@ function safe(value) {
   })[c]);
 }
 
+// NAVIGATION
 async function updateNavigation(user) {
   if (!user) {
     signedOutLinks.style.display = "inline-flex";
@@ -362,6 +367,7 @@ async function updateNavigation(user) {
       : "none";
 }
 
+// SIGN OUT
 document.getElementById("signOutButton").addEventListener("click", async () => {
   const { error } = await db.auth.signOut();
 
@@ -373,15 +379,18 @@ document.getElementById("signOutButton").addEventListener("click", async () => {
   window.location.reload();
 });
 
-// FIXED: Uses title instead of name
+// CLEANUP EVENTS
+// Correct database columns: title and starts_at.
 async function loadEvents() {
   const box = document.getElementById("eventsList");
 
+  box.innerHTML = '<p class="status">Loading cleanup events...</p>';
+
   const { data, error } = await db
     .from("cleanup_events")
-    .select("id, title, event_date, location, description")
-    .gte("event_date", new Date().toISOString())
-    .order("event_date", { ascending: true });
+    .select("id, title, starts_at, location, description")
+    .gte("starts_at", new Date().toISOString())
+    .order("starts_at", { ascending: true });
 
   if (error) {
     box.textContent = "Events could not be loaded.";
@@ -401,14 +410,17 @@ async function loadEvents() {
       <p>${safe(e.description || "")}</p>
       <p><strong>Location:</strong> ${safe(e.location || "")}</p>
       <small>
-        ${e.event_date ? new Date(e.event_date).toLocaleString() : ""}
+        ${e.starts_at ? new Date(e.starts_at).toLocaleString() : ""}
       </small>
     </article>
   `).join("");
 }
 
+// ANNOUNCEMENTS
 async function loadAnnouncements() {
   const box = document.getElementById("announcementsList");
+
+  box.innerHTML = '<p class="status">Loading announcements...</p>';
 
   const { data, error } = await db
     .from("announcements")
@@ -423,8 +435,7 @@ async function loadAnnouncements() {
   }
 
   if (!data || data.length === 0) {
-    box.innerHTML =
-      '<p class="status">No announcements yet.</p>';
+    box.innerHTML = '<p class="status">No announcements yet.</p>';
     return;
   }
 
@@ -439,8 +450,11 @@ async function loadAnnouncements() {
   `).join("");
 }
 
+// COMMUNITY PHOTOS
 async function loadPhotos() {
   const box = document.getElementById("photosList");
+
+  box.innerHTML = '<p class="status">Loading community photos...</p>';
 
   const { data, error } = await db
     .from("photos")
@@ -461,15 +475,18 @@ async function loadPhotos() {
 
   box.innerHTML = data.map(p => `
     <article class="card">
-      <img src="${safe(p.image_url)}"
-           alt="${safe(p.title || "Community photo")}"
-           loading="lazy">
+      <img
+        src="${safe(p.image_url)}"
+        alt="${safe(p.title || "Community photo")}"
+        loading="lazy"
+      >
       <h3>${safe(p.title || "Community Photo")}</h3>
       <p>${safe(p.description || "")}</p>
     </article>
   `).join("");
 }
 
+// START HOMEPAGE
 async function startPage() {
   const { data, error } = await db.auth.getSession();
 
@@ -486,6 +503,7 @@ async function startPage() {
   ]);
 }
 
+// AUTHENTICATION CHANGES
 db.auth.onAuthStateChange((event, session) => {
   updateNavigation(session?.user || null);
 });
