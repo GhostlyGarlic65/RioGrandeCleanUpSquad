@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -40,9 +41,9 @@ button {
 }
 
 button:hover { background: #174c3b; }
-button:disabled { opacity: .6; cursor: wait; }
 button.delete { background: #b33b3b; }
 button.secondary { background: #65766c; }
+button:disabled { opacity: .6; cursor: not-allowed; }
 
 main {
   max-width: 1150px;
@@ -76,7 +77,6 @@ main {
 }
 
 .panel.active { display: block; }
-
 h2 { margin-top: 0; }
 
 form {
@@ -128,7 +128,7 @@ textarea { min-height: 90px; }
 
 <header>
   <h1>Rio Grande Clean Up Squad — Admin</h1>
-  <button type="button" onclick="signOut()">Sign Out</button>
+  <button onclick="signOut()">Sign Out</button>
 </header>
 
 <main>
@@ -190,8 +190,7 @@ textarea { min-height: 90px; }
     <form id="photoForm">
       <input id="photoTitle" placeholder="Photo title" required>
       <textarea id="photoDescription" placeholder="Photo description"></textarea>
-      <input id="photoFile" type="file"
-        accept="image/png,image/jpeg,image/webp" required>
+      <input id="photoFile" type="file" accept="image/png,image/jpeg,image/webp" required>
       <button type="submit">Upload Photo</button>
     </form>
 
@@ -204,7 +203,7 @@ textarea { min-height: 90px; }
     <h2>Volunteer Hours</h2>
 
     <form id="hoursForm">
-      <label for="hoursMember">Member</label>
+      <label>Member</label>
       <select id="hoursMember" required>
         <option value="">Choose a member</option>
       </select>
@@ -223,10 +222,7 @@ textarea { min-height: 90px; }
 </main>
 
 <script>
-/* SUPABASE CONNECTION */
 const SUPABASE_URL = "https://jckwlrkvdorykxmrgryi.supabase.co";
-
-/* This is the publishable key from your existing admin.html. */
 const SUPABASE_KEY = "sb_publishable_KbV70I9QMl95XKhVVOxqIA_tsxi5Y-v";
 
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
@@ -234,7 +230,6 @@ const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 let currentUser = null;
 let memberCache = [];
 
-/* HELPER FUNCTIONS */
 function escapeHTML(value) {
   return String(value ?? "").replace(/[&<>"']/g, char => ({
     "&": "&amp;",
@@ -254,28 +249,29 @@ function showError(error) {
   showStatus("Error: " + (error.message || "Something went wrong."));
 }
 
-/* TABS */
+// TABS
 document.querySelectorAll(".tabs button").forEach(button => {
   button.addEventListener("click", () => {
-    document.querySelectorAll(".tabs button")
-      .forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".tabs button").forEach(b =>
+      b.classList.remove("active")
+    );
 
-    document.querySelectorAll(".panel")
-      .forEach(p => p.classList.remove("active"));
+    document.querySelectorAll(".panel").forEach(p =>
+      p.classList.remove("active")
+    );
 
     button.classList.add("active");
-    document.getElementById(button.dataset.panel)
-      .classList.add("active");
+    document.getElementById(button.dataset.panel).classList.add("active");
   });
 });
 
-/* SIGN OUT */
+// SIGN OUT
 async function signOut() {
   await db.auth.signOut();
   window.location.href = "signin.html";
 }
 
-/* CHECK ADMIN ACCESS */
+// CHECK ADMIN ACCESS
 async function checkAdmin() {
   const { data: { user }, error } = await db.auth.getUser();
 
@@ -286,18 +282,21 @@ async function checkAdmin() {
 
   currentUser = user;
 
-  const { data: role, error: roleError } = await db
+  const { data: roles, error: roleError } = await db
     .from("user_roles")
     .select("role")
-    .eq("user_id", user.id)
-    .maybeSingle();
+    .eq("user_id", user.id);
 
   if (roleError) {
     showError(roleError);
     return;
   }
 
-  if (!role || !["admin", "owner"].includes(role.role)) {
+  const isAdmin = (roles || []).some(r =>
+    ["admin", "owner"].includes(r.role)
+  );
+
+  if (!isAdmin) {
     showStatus("Access denied. Administrator permission is required.");
     return;
   }
@@ -312,7 +311,7 @@ async function checkAdmin() {
   await loadHours();
 }
 
-/* MEMBERS */
+// MEMBERS
 async function loadMembers() {
   const container = document.getElementById("membersList");
   container.textContent = "Loading members...";
@@ -377,18 +376,20 @@ async function loadMembers() {
   }).join("");
 }
 
-/* CLEANUP EVENTS */
+// CLEANUP EVENTS
+// IMPORTANT: Your database column is "title", NOT "name".
 async function loadEvents() {
   const container = document.getElementById("eventsList");
   container.textContent = "Loading events...";
 
   const { data, error } = await db
     .from("cleanup_events")
-    .select("id, name, event_date, location, description")
+    .select("id, title, event_date, location, description, created_by, created_at")
     .order("event_date", { ascending: true });
 
   if (error) {
     container.textContent = "Could not load events: " + error.message;
+    console.error("Load events error:", error);
     return;
   }
 
@@ -397,25 +398,27 @@ async function loadEvents() {
     return;
   }
 
-  container.innerHTML = data.map(event => `
-    <div class="item">
-      <h3>${escapeHTML(event.name)}</h3>
-      <p>${escapeHTML(event.description || "")}</p>
-      <p>Location: ${escapeHTML(event.location || "")}</p>
-      <small>${
-        event.event_date
-          ? escapeHTML(new Date(event.event_date).toLocaleString())
-          : "Date not set"
-      }</small>
-      <br>
-      <button type="button" onclick="editEvent('${event.id}')">Edit</button>
-      <button type="button" class="delete"
-        onclick="deleteEvent('${event.id}')">Delete</button>
-    </div>
-  `).join("");
+  container.innerHTML = data.map(event => {
+    const dateText = event.event_date
+      ? new Date(event.event_date).toLocaleString()
+      : "Date not set";
+
+    return `
+      <div class="item">
+        <h3>${escapeHTML(event.title)}</h3>
+        <p>${escapeHTML(event.description || "")}</p>
+        <p>Location: ${escapeHTML(event.location || "")}</p>
+        <small>${escapeHTML(dateText)}</small>
+        <br>
+        <button type="button" onclick="editEvent('${event.id}')">Edit</button>
+        <button type="button" class="delete"
+          onclick="deleteEvent('${event.id}')">Delete</button>
+      </div>
+    `;
+  }).join("");
 }
 
-/* CREATE EVENT */
+// CREATE EVENT
 document.getElementById("eventForm").addEventListener("submit", async e => {
   e.preventDefault();
 
@@ -424,12 +427,12 @@ document.getElementById("eventForm").addEventListener("submit", async e => {
     return;
   }
 
-  const name = document.getElementById("eventName").value.trim();
+  const title = document.getElementById("eventName").value.trim();
   const dateInput = document.getElementById("eventDate").value;
   const location = document.getElementById("eventLocation").value.trim();
   const description = document.getElementById("eventDescription").value.trim();
 
-  if (!name || !dateInput || !location) {
+  if (!title || !dateInput || !location) {
     showStatus("Please enter an event name, date, and location.");
     return;
   }
@@ -441,13 +444,13 @@ document.getElementById("eventForm").addEventListener("submit", async e => {
     return;
   }
 
-  const button = e.currentTarget.querySelector('button[type="submit"]');
-  button.disabled = true;
-  button.textContent = "Creating...";
+  const submitButton = e.currentTarget.querySelector('button[type="submit"]');
+  submitButton.disabled = true;
+  submitButton.textContent = "Creating...";
 
   try {
     const { error } = await db.from("cleanup_events").insert({
-      name: name,
+      title: title,
       event_date: eventDate.toISOString(),
       location: location,
       description: description,
@@ -466,16 +469,16 @@ document.getElementById("eventForm").addEventListener("submit", async e => {
   } catch (error) {
     showError(error);
   } finally {
-    button.disabled = false;
-    button.textContent = "Create Event";
+    submitButton.disabled = false;
+    submitButton.textContent = "Create Event";
   }
 });
 
-/* EDIT EVENT */
+// EDIT EVENT
 async function editEvent(id) {
   const { data, error } = await db
     .from("cleanup_events")
-    .select("*")
+    .select("id, title, event_date, location, description")
     .eq("id", id)
     .single();
 
@@ -484,8 +487,18 @@ async function editEvent(id) {
     return;
   }
 
-  const name = prompt("Event name:", data.name || "");
-  if (name === null) return;
+  const title = prompt("Event name:", data.title || "");
+  if (title === null) return;
+
+  const dateValue = data.event_date
+    ? new Date(data.event_date).toISOString().slice(0, 16)
+    : "";
+
+  const dateInput = prompt(
+    "Event date and time (YYYY-MM-DDTHH:MM):",
+    dateValue
+  );
+  if (dateInput === null) return;
 
   const location = prompt("Location:", data.location || "");
   if (location === null) return;
@@ -493,10 +506,18 @@ async function editEvent(id) {
   const description = prompt("Description:", data.description || "");
   if (description === null) return;
 
+  const parsedDate = new Date(dateInput);
+
+  if (!title.trim() || Number.isNaN(parsedDate.getTime())) {
+    showStatus("Please enter a valid event title and date.");
+    return;
+  }
+
   const { error: updateError } = await db
     .from("cleanup_events")
     .update({
-      name: name.trim(),
+      title: title.trim(),
+      event_date: parsedDate.toISOString(),
       location: location.trim(),
       description: description.trim()
     })
@@ -511,7 +532,7 @@ async function editEvent(id) {
   await loadEvents();
 }
 
-/* DELETE EVENT */
+// DELETE EVENT
 async function deleteEvent(id) {
   if (!confirm("Delete this cleanup event?")) return;
 
@@ -529,7 +550,7 @@ async function deleteEvent(id) {
   await loadEvents();
 }
 
-/* ANNOUNCEMENTS */
+// ANNOUNCEMENTS
 async function loadAnnouncements() {
   const container = document.getElementById("announcementsList");
   container.textContent = "Loading announcements...";
@@ -544,7 +565,7 @@ async function loadAnnouncements() {
     return;
   }
 
-  if (!data || data.length === 0) {
+  if (!data || !data.length) {
     container.textContent = "No announcements yet.";
     return;
   }
@@ -564,37 +585,29 @@ async function loadAnnouncements() {
   `).join("");
 }
 
-/* CREATE ANNOUNCEMENT */
-document.getElementById("announcementForm")
-  .addEventListener("submit", async e => {
-    e.preventDefault();
+// CREATE ANNOUNCEMENT
+document.getElementById("announcementForm").addEventListener("submit", async e => {
+  e.preventDefault();
 
-    if (!currentUser) {
-      showStatus("Please sign in again.");
-      return;
-    }
-
-    const { error } = await db.from("announcements").insert({
-      title: document.getElementById("announcementTitle").value.trim(),
-      content: document.getElementById("announcementContent").value.trim(),
-      published: document.getElementById("announcementPublished").checked,
-      created_by: currentUser.id
-    });
-
-    if (error) {
-      showError(error);
-      return;
-    }
-
-    e.target.reset();
-    showStatus("Announcement created.");
-    await loadAnnouncements();
+  const { error } = await db.from("announcements").insert({
+    title: document.getElementById("announcementTitle").value.trim(),
+    content: document.getElementById("announcementContent").value.trim(),
+    published: document.getElementById("announcementPublished").checked,
+    created_by: currentUser.id
   });
 
-/* PUBLISH OR UNPUBLISH */
+  if (error) {
+    showError(error);
+    return;
+  }
+
+  e.target.reset();
+  showStatus("Announcement created.");
+  await loadAnnouncements();
+});
+
 async function toggleAnnouncement(id, published) {
-  const { error } = await db
-    .from("announcements")
+  const { error } = await db.from("announcements")
     .update({ published })
     .eq("id", id);
 
@@ -607,10 +620,8 @@ async function toggleAnnouncement(id, published) {
   await loadAnnouncements();
 }
 
-/* EDIT ANNOUNCEMENT */
 async function editAnnouncement(id) {
-  const { data, error } = await db
-    .from("announcements")
+  const { data, error } = await db.from("announcements")
     .select("*")
     .eq("id", id)
     .single();
@@ -626,9 +637,11 @@ async function editAnnouncement(id) {
   const content = prompt("Announcement content:", data.content);
   if (content === null) return;
 
-  const { error: updateError } = await db
-    .from("announcements")
-    .update({ title: title.trim(), content: content.trim() })
+  const { error: updateError } = await db.from("announcements")
+    .update({
+      title: title.trim(),
+      content: content.trim()
+    })
     .eq("id", id);
 
   if (updateError) {
@@ -640,12 +653,10 @@ async function editAnnouncement(id) {
   await loadAnnouncements();
 }
 
-/* DELETE ANNOUNCEMENT */
 async function deleteAnnouncement(id) {
   if (!confirm("Delete this announcement?")) return;
 
-  const { error } = await db
-    .from("announcements")
+  const { error } = await db.from("announcements")
     .delete()
     .eq("id", id);
 
@@ -658,13 +669,12 @@ async function deleteAnnouncement(id) {
   await loadAnnouncements();
 }
 
-/* COMMUNITY PHOTOS */
+// PHOTOS
 async function loadPhotos() {
   const container = document.getElementById("photosList");
   container.textContent = "Loading photos...";
 
-  const { data, error } = await db
-    .from("photos")
+  const { data, error } = await db.from("photos")
     .select("*")
     .order("created_at", { ascending: false });
 
@@ -673,7 +683,7 @@ async function loadPhotos() {
     return;
   }
 
-  if (!data || data.length === 0) {
+  if (!data || !data.length) {
     container.textContent = "No community photos uploaded yet.";
     return;
   }
@@ -691,14 +701,9 @@ async function loadPhotos() {
   `).join("");
 }
 
-/* UPLOAD PHOTO */
+// UPLOAD PHOTO
 document.getElementById("photoForm").addEventListener("submit", async e => {
   e.preventDefault();
-
-  if (!currentUser) {
-    showStatus("Please sign in again.");
-    return;
-  }
 
   const file = document.getElementById("photoFile").files[0];
 
@@ -752,18 +757,18 @@ document.getElementById("photoForm").addEventListener("submit", async e => {
   await loadPhotos();
 });
 
-/* DELETE PHOTO */
+// DELETE PHOTO
 async function deletePhoto(id) {
   if (!confirm("Delete this photo?")) return;
 
-  const { data: photo, error: readError } = await db
+  const { data: photo, error: findError } = await db
     .from("photos")
     .select("image_url")
     .eq("id", id)
     .single();
 
-  if (readError) {
-    showError(readError);
+  if (findError) {
+    showError(findError);
     return;
   }
 
@@ -785,8 +790,7 @@ async function deletePhoto(id) {
     }
   }
 
-  const { error } = await db
-    .from("photos")
+  const { error } = await db.from("photos")
     .delete()
     .eq("id", id);
 
@@ -799,13 +803,12 @@ async function deletePhoto(id) {
   await loadPhotos();
 }
 
-/* VOLUNTEER HOURS */
+// VOLUNTEER HOURS
 async function loadHours() {
   const container = document.getElementById("hoursList");
   container.textContent = "Loading volunteer hours...";
 
-  const { data, error } = await db
-    .from("volunteer_hours")
+  const { data, error } = await db.from("volunteer_hours")
     .select("*")
     .order("date", { ascending: false });
 
@@ -814,7 +817,7 @@ async function loadHours() {
     return;
   }
 
-  if (!data || data.length === 0) {
+  if (!data || !data.length) {
     container.textContent = "No volunteer hours recorded yet.";
     return;
   }
@@ -842,14 +845,9 @@ async function loadHours() {
   }).join("");
 }
 
-/* RECORD VOLUNTEER HOURS */
+// RECORD VOLUNTEER HOURS
 document.getElementById("hoursForm").addEventListener("submit", async e => {
   e.preventDefault();
-
-  if (!currentUser) {
-    showStatus("Please sign in again.");
-    return;
-  }
 
   const userId = document.getElementById("hoursMember").value;
 
@@ -876,12 +874,11 @@ document.getElementById("hoursForm").addEventListener("submit", async e => {
   await loadHours();
 });
 
-/* DELETE VOLUNTEER HOURS */
+// DELETE VOLUNTEER HOURS
 async function deleteHours(id) {
   if (!confirm("Delete this volunteer hours record?")) return;
 
-  const { error } = await db
-    .from("volunteer_hours")
+  const { error } = await db.from("volunteer_hours")
     .delete()
     .eq("id", id);
 
@@ -894,10 +891,11 @@ async function deleteHours(id) {
   await loadHours();
 }
 
-/* START DASHBOARD */
+// START DASHBOARD
 checkAdmin().catch(error => {
-  console.error("Dashboard startup error:", error);
-  showStatus("Dashboard error: " + (error.message || "Please refresh and try again."));
+  console.error("Admin dashboard startup error:", error);
+  showStatus("Dashboard error: " +
+    (error.message || "Please refresh and try again."));
 });
 </script>
 
