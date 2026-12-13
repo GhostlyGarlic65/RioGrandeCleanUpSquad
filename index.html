@@ -117,6 +117,12 @@ nav a:hover { text-decoration: underline; }
   text-decoration: none;
   font-weight: bold;
   width: fit-content;
+  border: none;
+  cursor: pointer;
+}
+
+.btn:hover {
+  background: #e5bb45;
 }
 
 main {
@@ -171,6 +177,14 @@ h2 { font-size: 30px; }
   font-weight: bold;
 }
 
+.mission-card {
+  background: white;
+  padding: 30px;
+  border-radius: 14px;
+  box-shadow: 0 2px 8px #0000000c;
+  line-height: 1.7;
+}
+
 footer {
   background: #104b38;
   color: white;
@@ -197,12 +211,12 @@ footer {
 <h2>🌿 Rio Grande Clean Up Squad</h2>
 
 <nav>
-<a href="#home">Home</a>
-<a href="#mission">Our Mission</a>
-<a href="#events">Events</a>
-<a href="#announcements">News</a>
-<a href="#gallery">Gallery</a>
-<a href="#join">Join Us</a>
+<a href="index.html#home">Home</a>
+<a href="mission.html">Our Mission</a>
+<a href="index.html#events">Events</a>
+<a href="index.html#announcements">News</a>
+<a href="index.html#gallery">Gallery</a>
+<a href="index.html#join">Join Us</a>
 
 <span id="signedOutLinks">
 <a href="signin.html">Sign In</a>
@@ -236,11 +250,16 @@ the Rio Grande and Albuquerque clean.
 
 <section id="mission">
 <h2>Our Mission</h2>
+
+<div class="mission-card">
 <p>
 We bring people together to protect our environment,
 clean up our community, and make a positive difference
 along the Rio Grande.
 </p>
+
+<a class="btn" href="mission.html">Read Our Full Mission</a>
+</div>
 </section>
 
 <section id="events">
@@ -467,4 +486,3 @@ startPage();
 
 </body>
 </html>
-
