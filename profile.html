@@ -9,9 +9,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <style>
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     body {
       margin: 0;
@@ -31,9 +29,7 @@
       gap: 15px;
     }
 
-    header h2 {
-      margin: 0;
-    }
+    header h2 { margin: 0; }
 
     header a {
       color: white;
@@ -125,6 +121,7 @@
       margin-top: 18px;
       text-align: center;
       font-weight: bold;
+      overflow-wrap: anywhere;
     }
 
     footer {
@@ -133,6 +130,11 @@
       text-align: center;
       padding: 25px;
       margin-top: 50px;
+    }
+
+    @media(max-width: 600px) {
+      .profile-card { padding: 22px; }
+      main { margin: 20px auto; }
     }
   </style>
 </head>
@@ -148,6 +150,7 @@
   <div class="profile-card">
 
     <h1>My Profile</h1>
+
     <p style="text-align:center;">
       Customize your Squad member profile.
     </p>
@@ -160,17 +163,20 @@
       >
 
       <label for="avatarInput">Change Profile Picture</label>
+
       <input
         type="file"
         id="avatarInput"
         accept="image/png,image/jpeg,image/webp"
       >
+
       <small>JPG, PNG, or WebP. Maximum 2 MB.</small>
     </div>
 
     <form id="profileForm">
 
       <label for="displayName">Display Name</label>
+
       <input
         type="text"
         id="displayName"
@@ -179,22 +185,25 @@
       >
 
       <label for="bio">About Me</label>
+
       <textarea
         id="bio"
         maxlength="300"
         placeholder="Tell the squad a little about yourself..."
       ></textarea>
 
-      <button type="submit" id="saveButton">
+      <button type="submit" id="saveButton" disabled>
         Save Profile
       </button>
 
     </form>
 
-    <p id="message"></p>
+    <p id="message">Loading profile...</p>
 
-    <a class="home-button"
-       href="https://riograndecleanupsquad.org/">
+    <a
+      class="home-button"
+      href="https://riograndecleanupsquad.org/"
+    >
       Back to Homepage
     </a>
 
@@ -207,36 +216,57 @@
 </footer>
 
 <script>
-  const SUPABASE_URL =
-    "https://jckwlrkvdorykxmrgryi.supabase.co";
+const SUPABASE_URL =
+  "https://jckwlrkvdorykxmrgryi.supabase.co";
 
-  // Use your existing Supabase publishable key.
-  const SUPABASE_KEY = "sb_publishable_KbV70I9QMl95XKhVVOxqIA_tsxi5Y-v";
+// Keep your existing Supabase publishable key.
+const SUPABASE_KEY =
+  "sb_publishable_KbV70I9QMl95XKhVVOxqIA_tsxi5Y-v";
 
-  const supabaseClient = window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_KEY
-  );
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
 
-  const profileForm = document.getElementById("profileForm");
-  const displayName = document.getElementById("displayName");
-  const bio = document.getElementById("bio");
-  const avatarInput = document.getElementById("avatarInput");
-  const avatarPreview = document.getElementById("avatarPreview");
-  const saveButton = document.getElementById("saveButton");
-  const message = document.getElementById("message");
+const profileForm = document.getElementById("profileForm");
+const displayName = document.getElementById("displayName");
+const bio = document.getElementById("bio");
+const avatarInput = document.getElementById("avatarInput");
+const avatarPreview = document.getElementById("avatarPreview");
+const saveButton = document.getElementById("saveButton");
+const message = document.getElementById("message");
 
-  let currentUser = null;
-  let currentAvatarUrl = null;
+const DEFAULT_AVATAR =
+  "https://placehold.co/150x150/e4eee6/245c45?text=Profile";
 
-  async function loadProfile() {
-    message.textContent = "Loading profile...";
+let currentUser = null;
+let currentAvatarUrl = null;
+let previewUrl = null;
+let profileLoaded = false;
 
+function showMessage(text) {
+  message.textContent = text;
+}
+
+function clearPreviewUrl() {
+  if (previewUrl) {
+    URL.revokeObjectURL(previewUrl);
+    previewUrl = null;
+  }
+}
+
+async function loadProfile() {
+  saveButton.disabled = true;
+  showMessage("Loading profile...");
+
+  try {
     const { data: authData, error: authError } =
       await supabaseClient.auth.getUser();
 
-    if (authError || !authData.user) {
-      window.location.href = "signin.html";
+    if (authError) throw authError;
+
+    if (!authData.user) {
+      window.location.replace("signin.html");
       return;
     }
 
@@ -248,104 +278,137 @@
       .eq("id", currentUser.id)
       .maybeSingle();
 
-    if (error) {
-      message.textContent = "Could not load your profile.";
-      console.error(error);
-      return;
-    }
+    if (error) throw error;
 
     displayName.value = data?.display_name || "";
     bio.value = data?.bio || "";
+
     currentAvatarUrl = data?.avatar_url || null;
 
-    if (currentAvatarUrl) {
-      avatarPreview.src = currentAvatarUrl;
-    }
+    avatarPreview.src = currentAvatarUrl || DEFAULT_AVATAR;
 
-    message.textContent = "";
+    profileLoaded = true;
+    saveButton.disabled = false;
+
+    showMessage("");
+
+  } catch (error) {
+    console.error("Profile loading error:", error);
+    showMessage("Could not load your profile: " + error.message);
+  }
+}
+
+avatarInput.addEventListener("change", () => {
+  const file = avatarInput.files[0];
+
+  if (!file) return;
+
+  if (file.size > 2 * 1024 * 1024) {
+    showMessage("Your image must be smaller than 2 MB.");
+    avatarInput.value = "";
+    return;
   }
 
-  avatarInput.addEventListener("change", () => {
+  if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+    showMessage("Please choose a JPG, PNG, or WebP image.");
+    avatarInput.value = "";
+    return;
+  }
+
+  clearPreviewUrl();
+
+  previewUrl = URL.createObjectURL(file);
+  avatarPreview.src = previewUrl;
+
+  showMessage("Image selected. Save your profile to upload it.");
+});
+
+profileForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+
+  if (!currentUser || !profileLoaded) {
+    showMessage("Your profile is still loading. Please wait.");
+    return;
+  }
+
+  saveButton.disabled = true;
+  showMessage("Saving your profile...");
+
+  let uploadedFilePath = null;
+
+  try {
+    let avatarUrl = currentAvatarUrl;
     const file = avatarInput.files[0];
 
-    if (!file) return;
+    if (file) {
+      const extension = file.name.split(".").pop().toLowerCase();
 
-    if (file.size > 2 * 1024 * 1024) {
-      message.textContent = "Your image must be smaller than 2 MB.";
-      avatarInput.value = "";
-      return;
-    }
+      const filePath =
+        currentUser.id + "/avatar-" + Date.now() + "." + extension;
 
-    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
-      message.textContent = "Please choose a JPG, PNG, or WebP image.";
-      avatarInput.value = "";
-      return;
-    }
-
-    avatarPreview.src = URL.createObjectURL(file);
-    message.textContent = "";
-  });
-
-  profileForm.addEventListener("submit", async (event) => {
-    event.preventDefault();
-
-    if (!currentUser) return;
-
-    saveButton.disabled = true;
-    message.textContent = "Saving your profile...";
-
-    try {
-      let avatarUrl = currentAvatarUrl;
-      const file = avatarInput.files[0];
-
-      if (file) {
-        const extension = file.name.split(".").pop().toLowerCase();
-        const filePath =
-          currentUser.id + "/avatar-" + Date.now() + "." + extension;
-
-        const { error: uploadError } = await supabaseClient.storage
-          .from("avatars")
-          .upload(filePath, file, {
-            upsert: false,
-            contentType: file.type
-          });
-
-        if (uploadError) throw uploadError;
-
-        const { data: publicData } = supabaseClient.storage
-          .from("avatars")
-          .getPublicUrl(filePath);
-
-        avatarUrl = publicData.publicUrl;
-      }
-
-      const { error: saveError } = await supabaseClient
-        .from("profiles")
-        .upsert({
-          id: currentUser.id,
-          display_name: displayName.value.trim(),
-          bio: bio.value.trim(),
-          avatar_url: avatarUrl
-        }, {
-          onConflict: "id"
+      const { error: uploadError } = await supabaseClient.storage
+        .from("avatars")
+        .upload(filePath, file, {
+          upsert: false,
+          contentType: file.type
         });
 
-      if (saveError) throw saveError;
+      if (uploadError) throw uploadError;
 
-      currentAvatarUrl = avatarUrl;
-      avatarInput.value = "";
+      uploadedFilePath = filePath;
 
-      message.textContent = "Profile saved successfully!";
+      const { data: publicData } = supabaseClient.storage
+        .from("avatars")
+        .getPublicUrl(filePath);
 
-    } catch (error) {
-      console.error(error);
-      message.textContent = "Error saving profile: " + error.message;
+      avatarUrl = publicData.publicUrl;
     }
 
-    saveButton.disabled = false;
-  });
+    const { error: saveError } = await supabaseClient
+      .from("profiles")
+      .upsert({
+        id: currentUser.id,
+        display_name: displayName.value.trim(),
+        bio: bio.value.trim(),
+        avatar_url: avatarUrl
+      }, {
+        onConflict: "id"
+      });
 
-  loadProfile();
+    if (saveError) throw saveError;
+
+    currentAvatarUrl = avatarUrl;
+    avatarPreview.src = avatarUrl || DEFAULT_AVATAR;
+
+    avatarInput.value = "";
+    clearPreviewUrl();
+
+    showMessage("Profile saved successfully!");
+
+  } catch (error) {
+    console.error("Profile saving error:", error);
+
+    // Remove a newly uploaded image if saving the profile failed.
+    if (uploadedFilePath) {
+      const { error: cleanupError } = await supabaseClient.storage
+        .from("avatars")
+        .remove([uploadedFilePath]);
+
+      if (cleanupError) {
+        console.error("Image cleanup error:", cleanupError);
+      }
+    }
+
+    showMessage("Error saving profile: " + error.message);
+
+  } finally {
+    saveButton.disabled = false;
+  }
+});
+
+window.addEventListener("beforeunload", clearPreviewUrl);
+
+loadProfile();
 </script>
 
 </body>
