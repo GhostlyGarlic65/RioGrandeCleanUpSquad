@@ -325,7 +325,7 @@ async function loadMembers() {
         [m.first_name, m.last_name].filter(Boolean).join(" ") ||
         "Unnamed member";
 
-      return <option value="${escapeHTML(m.id)}">${escapeHTML(name)}</option>;
+      return `<option value="${escapeHTML(m.id)}">${escapeHTML(name)}</option>`;
     }).join("");
 
   if (!memberCache.length) {
